@@ -1,0 +1,174 @@
+<section class="export-drawer studio-panel" aria-labelledby="export-drawer-title">
+  <header class="export-header">
+    <div class="export-title-group">
+      <span class="studio-label">Telemetry &amp; Skin Package</span>
+      <h2 id="export-drawer-title" class="export-title">Export &amp; Pit Submit</h2>
+    </div>
+
+    <div class="export-actions">
+      <button
+        type="button"
+        class="studio-btn"
+        (click)="downloadFile('ui_skin.json')"
+      >
+        Download ui_skin.json
+      </button>
+      <button
+        type="button"
+        class="studio-btn"
+        (click)="downloadFile('skin.ini')"
+      >
+        Download skin.ini
+      </button>
+      <button
+        type="button"
+        class="studio-btn studio-btn--primary submit-btn"
+        [disabled]="!store.isValid() || api.submitting()"
+        (click)="submitConfiguration()"
+      >
+        @if (api.submitting()) {
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Submitting...</span>
+        } @else {
+          <span>Submit Configuration</span>
+        }
+      </button>
+    </div>
+  </header>
+
+  @if (!store.isValid()) {
+    <div class="status-banner status-banner--warning" role="status">
+      <strong>Validation required:</strong>
+      <span>
+        Resolve {{ validationSummaryCount() }} identity field issue(s) before submitting.
+      </span>
+    </div>
+  }
+
+  @if (api.lastError(); as errorMessage) {
+    <div class="status-banner status-banner--error" role="alert">
+      <strong>Submission failed:</strong>
+      <span>{{ errorMessage }}</span>
+    </div>
+  } @else if (api.lastResult(); as result) {
+    <div class="status-banner status-banner--success" role="status">
+      <div class="status-banner-main">
+        <span class="studio-badge studio-badge--success">
+          {{ result.mode === 'mock' ? 'Mock Export' : 'Live API' }}
+        </span>
+        <strong>{{ result.message }}</strong>
+      </div>
+      <span class="studio-mono status-skin-id">ID: {{ result.skinId }}</span>
+    </div>
+  }
+
+  <div class="export-body">
+    <div class="code-viewer studio-surface">
+      <div class="code-toolbar">
+        <div class="file-tabs" role="tablist" aria-label="Generated Assetto Corsa files">
+          <button
+            type="button"
+            role="tab"
+            id="tab-ui-skin-json"
+            class="file-tab studio-mono"
+            [class.file-tab--active]="activeFile() === 'ui_skin.json'"
+            [attr.aria-selected]="activeFile() === 'ui_skin.json'"
+            aria-controls="export-code-panel"
+            (click)="selectFile('ui_skin.json')"
+          >
+            ui_skin.json
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-skin-ini"
+            class="file-tab studio-mono"
+            [class.file-tab--active]="activeFile() === 'skin.ini'"
+            [attr.aria-selected]="activeFile() === 'skin.ini'"
+            aria-controls="export-code-panel"
+            (click)="selectFile('skin.ini')"
+          >
+            skin.ini
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="studio-btn copy-btn"
+          [class.copy-btn--copied]="copiedFile() === activeFile()"
+          (click)="copyActiveFile()"
+        >
+          @if (copiedFile() === activeFile()) {
+            <span>Copied</span>
+          } @else {
+            <span>Copy to Clipboard</span>
+          }
+        </button>
+      </div>
+
+      <pre
+        id="export-code-panel"
+        role="tabpanel"
+        [attr.aria-labelledby]="activeFile() === 'ui_skin.json' ? 'tab-ui-skin-json' : 'tab-skin-ini'"
+        class="code-pre studio-mono"
+      ><code>{{ activeCode() }}</code></pre>
+    </div>
+
+    <div class="backend-section studio-surface">
+      <button
+        type="button"
+        class="backend-toggle"
+        [attr.aria-expanded]="connectionOpen()"
+        aria-controls="backend-connection-body"
+        (click)="toggleConnectionPanel()"
+      >
+        <div class="backend-toggle-left">
+          <span class="studio-label">Backend Connection</span>
+          <span
+            class="studio-badge"
+            [class.studio-badge--live]="isLiveMode()"
+            [class.studio-badge--mock]="!isLiveMode()"
+          >
+            {{ isLiveMode() ? 'Live API' : 'Mock Mode' }}
+          </span>
+        </div>
+        <span class="backend-chevron studio-mono">
+          {{ connectionOpen() ? 'Hide' : 'Configure' }}
+        </span>
+      </button>
+
+      @if (connectionOpen()) {
+        <div id="backend-connection-body" class="backend-body">
+          <p class="backend-hint">
+            Leave empty to use built-in mock mode, or enter a backend base URL to POST
+            to <code class="studio-mono">/api/skins</code>.
+          </p>
+          <div class="backend-form">
+            <label class="sr-only" for="api-base-url-input">Backend API Base URL</label>
+            <input
+              id="api-base-url-input"
+              type="url"
+              class="studio-input studio-mono"
+              placeholder="http://localhost:8000"
+              [value]="apiUrlDraft()"
+              (input)="updateApiUrlDraft($any($event.target).value)"
+            />
+            <button type="button" class="studio-btn" (click)="applyApiBaseUrl()">
+              Apply
+            </button>
+            @if (isLiveMode()) {
+              <button type="button" class="studio-btn" (click)="useMockMode()">
+                Use Mock
+              </button>
+            }
+          </div>
+          @if (isLiveMode()) {
+            <p class="backend-endpoint studio-mono">
+              Target: {{ api.apiBaseUrl() }}/api/skins
+            </p>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>
