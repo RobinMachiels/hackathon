@@ -46,17 +46,17 @@ hackathon/
 ├── requirements.txt                  # mcp, pillow, numpy, requests, pydantic, python-dotenv
 ├── .env.example                      # AC_CARS_DIR=C:\Program Files (x86)\...\content\cars
 ├── templates/
-│   └── abarth500.json                # [Person 1] Verified UV zones, texture names, DDS formats
+│   └── abarth500.json                # [Robin] Verified UV zones, texture names, DDS formats
 ├── src/
 │   ├── schema.py                     # [SHARED - LOCKED] LiverySpec Pydantic contract
-│   ├── engine/                       # [Person 1] DDS & UV texture compiler
+│   ├── engine/                       # [Robin] DDS & UV texture compiler
 │   │   ├── compiler.py
 │   │   ├── dds_utils.py
 │   │   └── plate_gen.py
-│   ├── brand/                        # [Person 2] Mode A brand lookup + Mode B Pollinations.ai
+│   ├── brand/                        # [Wesley] Mode A brand lookup + Mode B Pollinations.ai
 │   │   ├── resolver.py
 │   │   └── pollinations.py
-│   └── mcp_server/                   # [Person 3] FastMCP STDIO server
+│   └── mcp_server/                   # [Lily] FastMCP STDIO server
 │       └── server.py
 └── abarth500/                        # Full reference car assets (already in repo)
 ```
