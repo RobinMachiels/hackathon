@@ -1,0 +1,531 @@
+<header class="panel-header">
+  <div class="panel-title-group">
+    <span class="studio-label">Setup Controls</span>
+    <h2 class="panel-title">Garage Configuration</h2>
+  </div>
+  <div class="panel-actions">
+    <button type="button" class="studio-btn" (click)="store.randomize()">
+      Randomize
+    </button>
+    <button type="button" class="studio-btn" (click)="store.reset()">
+      Reset
+    </button>
+  </div>
+</header>
+
+<div class="tab-bar" role="tablist" aria-label="Configuration sections">
+  @for (tab of tabs; track tab.id; let idx = $index) {
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [class.is-active]="activeTab() === tab.id"
+      [id]="'tab-' + tab.id"
+      [attr.aria-selected]="activeTab() === tab.id"
+      [attr.aria-controls]="'panel-' + tab.id"
+      [tabindex]="activeTab() === tab.id ? 0 : -1"
+      (click)="selectTab(tab.id)"
+      (keydown)="onTabKeyDown($event, idx)"
+    >
+      {{ tab.label }}
+    </button>
+  }
+</div>
+
+<div class="panel-body">
+  @switch (activeTab()) {
+    @case ('exterior') {
+      <section
+        id="panel-exterior"
+        role="tabpanel"
+        aria-labelledby="tab-exterior"
+        class="tab-section"
+      >
+        <div class="control-group">
+          <div class="group-header">
+            <span class="studio-label">Car Model</span>
+            <span class="studio-badge">{{ carModels.length }} Chassis</span>
+          </div>
+          <div class="car-grid">
+            @for (car of carModels; track car.id) {
+              <button
+                type="button"
+                class="car-card studio-surface"
+                [class.is-selected]="state().carId === car.id"
+                [attr.aria-pressed]="state().carId === car.id"
+                (click)="store.selectCar(car.id)"
+              >
+                <div class="car-card-top">
+                  <div>
+                    <span class="car-brand">{{ car.brand }}</span>
+                    <strong class="car-name">{{ car.name }}</strong>
+                  </div>
+                  <span class="studio-badge">{{ car.carClass }}</span>
+                </div>
+                <dl class="car-specs studio-mono">
+                  <div class="spec-item">
+                    <dt>Power</dt>
+                    <dd>{{ car.specs.power }}</dd>
+                  </div>
+                  <div class="spec-item">
+                    <dt>Torque</dt>
+                    <dd>{{ car.specs.torque }}</dd>
+                  </div>
+                  <div class="spec-item">
+                    <dt>Weight</dt>
+                    <dd>{{ car.specs.weight }}</dd>
+                  </div>
+                </dl>
+              </button>
+            }
+          </div>
+        </div>
+
+        <hr class="studio-divider" />
+
+        <div class="control-group">
+          <span class="studio-label">Paint Presets</span>
+          <div class="preset-grid">
+            @for (preset of paintPresets; track preset.id) {
+              <button
+                type="button"
+                class="preset-btn studio-surface"
+                [class.is-selected]="isPresetActive(preset)"
+                [attr.aria-pressed]="isPresetActive(preset)"
+                (click)="store.applyPaintPreset(preset.id)"
+              >
+                <span
+                  class="preset-swatch"
+                  [style.background]="
+                    'linear-gradient(135deg, ' +
+                    preset.hex +
+                    ' 62%, ' +
+                    preset.secondaryHex +
+                    ' 62%)'
+                  "
+                  aria-hidden="true"
+                ></span>
+                <span class="preset-meta">
+                  <span class="preset-name">{{ preset.name }}</span>
+                  <span class="preset-finish studio-mono">{{ preset.finish }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="studio-label">Custom Palette</span>
+          <div class="color-picker-grid">
+            <label class="color-field studio-surface" for="color-primary">
+              <span class="color-field-title">Primary</span>
+              <span class="color-input-row">
+                <input
+                  id="color-primary"
+                  type="color"
+                  class="color-native"
+                  [value]="state().primaryColor"
+                  (input)="onColorInput('primaryColor', $event)"
+                />
+                <span class="color-hex studio-mono">{{ state().primaryColor.toUpperCase() }}</span>
+              </span>
+            </label>
+
+            <label class="color-field studio-surface" for="color-secondary">
+              <span class="color-field-title">Secondary</span>
+              <span class="color-input-row">
+                <input
+                  id="color-secondary"
+                  type="color"
+                  class="color-native"
+                  [value]="state().secondaryColor"
+                  (input)="onColorInput('secondaryColor', $event)"
+                />
+                <span class="color-hex studio-mono">{{ state().secondaryColor.toUpperCase() }}</span>
+              </span>
+            </label>
+
+            <label class="color-field studio-surface" for="color-accent">
+              <span class="color-field-title">Accent</span>
+              <span class="color-input-row">
+                <input
+                  id="color-accent"
+                  type="color"
+                  class="color-native"
+                  [value]="state().accentColor"
+                  (input)="onColorInput('accentColor', $event)"
+                />
+                <span class="color-hex studio-mono">{{ state().accentColor.toUpperCase() }}</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="split-controls">
+          <div class="control-group">
+            <span class="studio-label">Finish</span>
+            <div class="segmented-group" role="group" aria-label="Paint finish">
+              @for (option of finishOptions; track option.id) {
+                <button
+                  type="button"
+                  class="segment-btn"
+                  [class.is-selected]="state().finish === option.id"
+                  [attr.aria-pressed]="state().finish === option.id"
+                  (click)="store.patch({ finish: option.id })"
+                >
+                  {{ option.label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="studio-label">Livery Style</span>
+            <div class="segmented-group" role="group" aria-label="Livery style">
+              @for (style of liveryStyles; track style.id) {
+                <button
+                  type="button"
+                  class="segment-btn"
+                  [class.is-selected]="state().liveryStyle === style.id"
+                  [attr.aria-pressed]="state().liveryStyle === style.id"
+                  (click)="store.patch({ liveryStyle: style.id })"
+                >
+                  {{ style.label }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+    }
+
+    @case ('identity') {
+      <section
+        id="panel-identity"
+        role="tabpanel"
+        aria-labelledby="tab-identity"
+        class="tab-section"
+      >
+        <div class="section-intro">
+          <span class="studio-label">Entry Metadata</span>
+          <span class="studio-badge studio-mono">ui_skin.json</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field form-field--full">
+            <label class="studio-label" for="input-skinname">Skin Name</label>
+            <input
+              id="input-skinname"
+              type="text"
+              class="studio-input"
+              placeholder="e.g. Crimson Red 04"
+              [value]="state().skinname"
+              [attr.aria-invalid]="!!errors().skinname"
+              [attr.aria-describedby]="errors().skinname ? 'error-skinname' : null"
+              (input)="onTextInput('skinname', $event)"
+            />
+            @if (errors().skinname; as err) {
+              <p id="error-skinname" class="field-error" role="alert">{{ err }}</p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label class="studio-label" for="input-drivername">Driver Name</label>
+            <input
+              id="input-drivername"
+              type="text"
+              class="studio-input"
+              placeholder="e.g. Alex Vance"
+              [value]="state().drivername"
+              [attr.aria-invalid]="!!errors().drivername"
+              [attr.aria-describedby]="errors().drivername ? 'error-drivername' : null"
+              (input)="onTextInput('drivername', $event)"
+            />
+            @if (errors().drivername; as err) {
+              <p id="error-drivername" class="field-error" role="alert">{{ err }}</p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label class="studio-label" for="input-team">Team</label>
+            <input
+              id="input-team"
+              type="text"
+              class="studio-input"
+              placeholder="e.g. Scuderia Crimson"
+              [value]="state().team"
+              [attr.aria-invalid]="!!errors().team"
+              [attr.aria-describedby]="errors().team ? 'error-team' : null"
+              (input)="onTextInput('team', $event)"
+            />
+            @if (errors().team; as err) {
+              <p id="error-team" class="field-error" role="alert">{{ err }}</p>
+            }
+          </div>
+
+          <div class="form-field form-field--full">
+            <label class="studio-label" for="input-country">Country Code</label>
+            <div class="country-row">
+              <input
+                id="input-country"
+                type="text"
+                class="studio-input studio-mono"
+                placeholder="ITA"
+                [value]="state().country"
+                [attr.aria-invalid]="!!errors().country"
+                [attr.aria-describedby]="errors().country ? 'error-country' : null"
+                (input)="onTextInput('country', $event)"
+              />
+              <div class="quick-codes" role="group" aria-label="Quick country codes">
+                @for (code of countryCodes; track code) {
+                  <button
+                    type="button"
+                    class="code-chip studio-mono"
+                    [class.is-selected]="state().country.trim().toUpperCase() === code"
+                    [attr.aria-pressed]="state().country.trim().toUpperCase() === code"
+                    (click)="store.patch({ country: code })"
+                  >
+                    {{ code }}
+                  </button>
+                }
+              </div>
+            </div>
+            @if (errors().country; as err) {
+              <p id="error-country" class="field-error" role="alert">{{ err }}</p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label class="studio-label" for="input-number">Race Number</label>
+            <input
+              id="input-number"
+              type="text"
+              inputmode="numeric"
+              class="studio-input studio-mono"
+              placeholder="04"
+              [value]="state().number"
+              [attr.aria-invalid]="!!errors().number"
+              [attr.aria-describedby]="errors().number ? 'error-number' : null"
+              (input)="onTextInput('number', $event)"
+            />
+            @if (errors().number; as err) {
+              <p id="error-number" class="field-error" role="alert">{{ err }}</p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label class="studio-label" for="input-priority">Priority (1-99)</label>
+            <input
+              id="input-priority"
+              type="number"
+              min="1"
+              max="99"
+              step="1"
+              class="studio-input studio-mono"
+              [value]="priorityInputValue()"
+              [attr.aria-invalid]="!!errors().priority"
+              [attr.aria-describedby]="errors().priority ? 'error-priority' : null"
+              (input)="onPriorityInput($event)"
+            />
+            @if (errors().priority; as err) {
+              <p id="error-priority" class="field-error" role="alert">{{ err }}</p>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    @case ('driver') {
+      <section
+        id="panel-driver"
+        role="tabpanel"
+        aria-labelledby="tab-driver"
+        class="tab-section"
+      >
+        <div class="section-intro">
+          <span class="studio-label">Cockpit Gear</span>
+          <span class="studio-badge studio-mono">[driver_no_HANS]</span>
+        </div>
+
+        <div class="control-group">
+          <span class="studio-label">Driver Suit</span>
+          <div class="gear-list">
+            @for (option of driverSuits; track option.id) {
+              <button
+                type="button"
+                class="gear-option studio-surface"
+                [class.is-selected]="state().driverSuit === option.value"
+                [attr.aria-pressed]="state().driverSuit === option.value"
+                (click)="store.patch({ driverSuit: option.value })"
+              >
+                <span
+                  class="gear-swatch"
+                  [style.background-color]="option.swatchHex"
+                  aria-hidden="true"
+                ></span>
+                <span class="gear-details">
+                  <span class="gear-top">
+                    <span class="gear-label">{{ option.label }}</span>
+                    @if (option.category) {
+                      <span class="gear-category">{{ option.category }}</span>
+                    }
+                  </span>
+                  <span class="gear-path studio-mono">{{ option.value }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="studio-label">Driver Gloves</span>
+          <div class="gear-list">
+            @for (option of driverGloves; track option.id) {
+              <button
+                type="button"
+                class="gear-option studio-surface"
+                [class.is-selected]="state().driverGloves === option.value"
+                [attr.aria-pressed]="state().driverGloves === option.value"
+                (click)="store.patch({ driverGloves: option.value })"
+              >
+                <span
+                  class="gear-swatch"
+                  [style.background-color]="option.swatchHex"
+                  aria-hidden="true"
+                ></span>
+                <span class="gear-details">
+                  <span class="gear-top">
+                    <span class="gear-label">{{ option.label }}</span>
+                    @if (option.category) {
+                      <span class="gear-category">{{ option.category }}</span>
+                    }
+                  </span>
+                  <span class="gear-path studio-mono">{{ option.value }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="studio-label">Driver Helmet</span>
+          <div class="gear-list">
+            @for (option of driverHelmets; track option.id) {
+              <button
+                type="button"
+                class="gear-option studio-surface"
+                [class.is-selected]="state().driverHelmet === option.value"
+                [attr.aria-pressed]="state().driverHelmet === option.value"
+                (click)="store.patch({ driverHelmet: option.value })"
+              >
+                <span
+                  class="gear-swatch"
+                  [style.background-color]="option.swatchHex"
+                  aria-hidden="true"
+                ></span>
+                <span class="gear-details">
+                  <span class="gear-top">
+                    <span class="gear-label">{{ option.label }}</span>
+                    @if (option.category) {
+                      <span class="gear-category">{{ option.category }}</span>
+                    }
+                  </span>
+                  <span class="gear-path studio-mono">{{ option.value }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    @case ('crew') {
+      <section
+        id="panel-crew"
+        role="tabpanel"
+        aria-labelledby="tab-crew"
+        class="tab-section"
+      >
+        <div class="section-intro">
+          <span class="studio-label">Pit Lane Team</span>
+          <span class="studio-badge studio-mono">[CREW]</span>
+        </div>
+
+        <div class="control-group">
+          <span class="studio-label">Crew Suit</span>
+          <div class="gear-list">
+            @for (option of crewSuits; track option.id) {
+              <button
+                type="button"
+                class="gear-option studio-surface"
+                [class.is-selected]="state().crewSuit === option.value"
+                [attr.aria-pressed]="state().crewSuit === option.value"
+                (click)="store.patch({ crewSuit: option.value })"
+              >
+                <span
+                  class="gear-swatch"
+                  [style.background-color]="option.swatchHex"
+                  aria-hidden="true"
+                ></span>
+                <span class="gear-details">
+                  <span class="gear-label">{{ option.label }}</span>
+                  <span class="gear-path studio-mono">{{ option.value }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="studio-label">Crew Helmet</span>
+          <div class="gear-list">
+            @for (option of crewHelmets; track option.id) {
+              <button
+                type="button"
+                class="gear-option studio-surface"
+                [class.is-selected]="state().crewHelmet === option.value"
+                [attr.aria-pressed]="state().crewHelmet === option.value"
+                (click)="store.patch({ crewHelmet: option.value })"
+              >
+                <span
+                  class="gear-swatch"
+                  [style.background-color]="option.swatchHex"
+                  aria-hidden="true"
+                ></span>
+                <span class="gear-details">
+                  <span class="gear-label">{{ option.label }}</span>
+                  <span class="gear-path studio-mono">{{ option.value }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="studio-label">Crew Brand</span>
+          <div class="gear-list">
+            @for (option of crewBrands; track option.id) {
+              <button
+                type="button"
+                class="gear-option studio-surface"
+                [class.is-selected]="state().crewBrand === option.value"
+                [attr.aria-pressed]="state().crewBrand === option.value"
+                (click)="store.patch({ crewBrand: option.value })"
+              >
+                <span
+                  class="gear-swatch"
+                  [style.background-color]="option.swatchHex"
+                  aria-hidden="true"
+                ></span>
+                <span class="gear-details">
+                  <span class="gear-label">{{ option.label }}</span>
+                  <span class="gear-path studio-mono">{{ option.value }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        </div>
+      </section>
+    }
+  }
+</div>

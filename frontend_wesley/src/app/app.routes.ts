@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+<<<<<<< HEAD
 import { ConfiguratorPage } from './pages/configurator/configurator';
 
 export const routes: Routes = [
@@ -12,3 +13,7 @@ export const routes: Routes = [
     redirectTo: '',
   },
 ];
+=======
+
+export const routes: Routes = [];
+>>>>>>> 5381720ca3185625b9bfb03721dfddafae0028ff

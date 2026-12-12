@@ -1,0 +1,42 @@
+<div class="studio-shell configurator-shell">
+  <header class="studio-header studio-panel">
+    <div class="header-brand">
+      <span class="studio-label">Assetto Corsa Skin &amp; Pit Bay</span>
+      <h1 class="header-title">Racecar Livery &amp; Pit Studio</h1>
+    </div>
+
+    <div class="header-badges" aria-label="Studio status">
+      <span class="studio-badge studio-badge--accent" data-testid="active-car-badge">
+        {{ store.selectedCar().name }}
+      </span>
+      <span
+        class="studio-badge"
+        [class.status-pill--valid]="store.isValid()"
+        [class.status-pill--invalid]="!store.isValid()"
+        data-testid="validation-status-badge"
+      >
+        {{ store.isValid() ? 'Valid Config' : 'Validation Needed' }}
+      </span>
+      <span
+        class="studio-badge"
+        [class.status-pill--live]="isLiveApi()"
+        [class.status-pill--mock]="!isLiveApi()"
+        data-testid="api-mode-badge"
+      >
+        {{ isLiveApi() ? 'Live API' : 'Mock Mode' }}
+      </span>
+    </div>
+  </header>
+
+  <main class="workspace-grid">
+    <div class="workspace-stage">
+      <app-showroom-stage />
+    </div>
+    <div class="workspace-controls">
+      <app-customizer-panel />
+    </div>
+    <div class="workspace-export">
+      <app-export-drawer />
+    </div>
+  </main>
+</div>
