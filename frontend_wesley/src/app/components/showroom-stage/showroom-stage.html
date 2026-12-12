@@ -1,0 +1,295 @@
+<section class="studio-panel stage-card" aria-label="Showroom Stage">
+  <header class="stage-header">
+    <div class="stage-title-group">
+      <div class="stage-brand-row">
+        <span class="studio-label">{{ selectedCar().brand }}</span>
+        <span class="studio-badge studio-badge--accent">{{ selectedCar().carClass }}</span>
+      </div>
+      <h2 class="stage-car-name">{{ selectedCar().name }}</h2>
+    </div>
+
+    <ul class="stage-specs" aria-label="Vehicle specifications">
+      @for (chip of specChips(); track chip.label) {
+        <li class="spec-chip">
+          <span class="spec-chip-label">{{ chip.label }}</span>
+          <span class="spec-chip-value studio-mono">{{ chip.value }}</span>
+        </li>
+      }
+    </ul>
+  </header>
+
+  <div
+    class="stage-canvas"
+    [attr.data-finish]="state().finish"
+    [attr.data-livery]="state().liveryStyle"
+  >
+    <div class="stage-floor-glow" [style.background]="studioFloorGlow()" aria-hidden="true"></div>
+
+    @if (selectedCar().hasPreviewAssets && selectedCar().previewImageUrl) {
+      <div class="stage-photo-wrap">
+        <img
+          class="stage-photo"
+          [src]="selectedCar().previewImageUrl"
+          [alt]="selectedCar().name + ' studio preview'"
+          [style.filter]="carImageFilter()"
+        />
+
+        @if (!isDefaultBasePaint()) {
+          <div
+            class="stage-paint-tint"
+            [style.background]="paintTintGradient()"
+            aria-hidden="true"
+          ></div>
+        }
+
+        <div class="stage-finish-sheen" aria-hidden="true"></div>
+      </div>
+    } @else {
+      <div class="stage-bay-fallback">
+        <div class="bay-grid" aria-hidden="true"></div>
+
+        <svg
+          class="bay-silhouette"
+          viewBox="0 0 640 240"
+          role="img"
+          [attr.aria-label]="selectedCar().name + ' silhouette studio bay'"
+        >
+          <defs>
+            <linearGradient id="bayFinishGloss" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+              <stop offset="45%" stop-color="#ffffff" stop-opacity="0.04" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.18" />
+            </linearGradient>
+            <linearGradient id="bayFinishMetallic" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#e5ecf8" stop-opacity="0.18" />
+              <stop offset="50%" stop-color="#ffffff" stop-opacity="0.08" />
+              <stop offset="100%" stop-color="#9aa8bd" stop-opacity="0.22" />
+            </linearGradient>
+            <clipPath id="bayBodyClip">
+              <path
+                d="M 92 152 L 98 118 Q 108 106 146 98 L 210 56 Q 248 44 332 44 Q 418 45 478 86 L 538 104 Q 560 112 562 134 L 560 156 L 520 158 A 42 42 0 0 0 436 158 L 222 158 A 42 42 0 0 0 138 158 Z"
+              />
+            </clipPath>
+          </defs>
+
+          <!-- floor shadow -->
+          <ellipse cx="326" cy="186" rx="248" ry="16" fill="rgba(0, 0, 0, 0.65)" />
+
+          <!-- car body base -->
+          <g clip-path="url(#bayBodyClip)">
+            <rect x="80" y="36" width="500" height="140" [attr.fill]="state().primaryColor" />
+
+            @switch (state().liveryStyle) {
+              @case ('stripe') {
+                <polygon
+                  points="200,36 276,36 376,176 300,176"
+                  [attr.fill]="state().secondaryColor"
+                />
+                <polygon
+                  points="186,36 196,36 296,176 286,176"
+                  [attr.fill]="state().accentColor"
+                />
+                <polygon
+                  points="280,36 290,36 390,176 380,176"
+                  [attr.fill]="state().accentColor"
+                />
+              }
+              @case ('two-tone') {
+                <polygon
+                  points="320,36 580,36 580,176 240,176"
+                  [attr.fill]="state().secondaryColor"
+                />
+                <polygon
+                  points="312,36 324,36 244,176 232,176"
+                  [attr.fill]="state().accentColor"
+                />
+              }
+              @default {
+                <rect x="80" y="146" width="500" height="5" [attr.fill]="state().accentColor" />
+              }
+            }
+
+            @if (state().finish === 'gloss') {
+              <rect x="80" y="36" width="500" height="140" fill="url(#bayFinishGloss)" />
+            } @else if (state().finish === 'metallic') {
+              <rect x="80" y="36" width="500" height="140" fill="url(#bayFinishMetallic)" />
+            } @else {
+              <rect x="80" y="36" width="500" height="140" fill="rgba(10, 12, 16, 0.16)" />
+            }
+          </g>
+
+          <!-- cabin glass -->
+          <path
+            d="M 218 62 Q 252 52 328 52 Q 398 53 456 86 L 204 88 Z"
+            fill="#11151d"
+            stroke="rgba(255, 255, 255, 0.2)"
+            stroke-width="1.5"
+          />
+
+          <!-- front aero splitter & rear diffuser -->
+          <path d="M 92 152 L 560 156 L 566 164 L 88 160 Z" fill="#12151c" />
+          <path d="M 538 112 L 558 118 L 554 128 L 534 122 Z" fill="#eef3ff" opacity="0.88" />
+          <path d="M 98 118 L 114 116 L 112 128 L 96 128 Z" fill="#e11d48" opacity="0.9" />
+
+          <!-- front & rear wheels -->
+          <g>
+            <circle cx="180" cy="158" r="34" fill="#0d0f14" stroke="#2d3442" stroke-width="3" />
+            <circle cx="180" cy="158" r="22" fill="#1b2029" stroke="#8a95a8" stroke-width="2" />
+            <circle cx="180" cy="158" r="6" [attr.fill]="state().accentColor" />
+
+            <circle cx="478" cy="158" r="34" fill="#0d0f14" stroke="#2d3442" stroke-width="3" />
+            <circle cx="478" cy="158" r="22" fill="#1b2029" stroke="#8a95a8" stroke-width="2" />
+            <circle cx="478" cy="158" r="6" [attr.fill]="state().accentColor" />
+          </g>
+        </svg>
+
+        <div class="bay-pending-note" role="note">
+          <span class="bay-pending-dot" aria-hidden="true"></span>
+          <span>Studio preview render pending backend assets</span>
+        </div>
+      </div>
+    }
+
+    <!-- Subtle Livery Accent Strip on Canvas -->
+    <div class="stage-livery-ribbon" aria-hidden="true">
+      @switch (state().liveryStyle) {
+        @case ('stripe') {
+          <span class="ribbon-bar" [style.background]="state().accentColor"></span>
+          <span class="ribbon-bar ribbon-bar--wide" [style.background]="state().secondaryColor"></span>
+          <span class="ribbon-bar" [style.background]="state().accentColor"></span>
+        }
+        @case ('two-tone') {
+          <span class="ribbon-bar ribbon-bar--wide" [style.background]="state().primaryColor"></span>
+          <span class="ribbon-bar ribbon-bar--wide" [style.background]="state().secondaryColor"></span>
+          <span class="ribbon-bar" [style.background]="state().accentColor"></span>
+        }
+        @default {
+          <span class="ribbon-bar ribbon-bar--wide" [style.background]="state().primaryColor"></span>
+          <span class="ribbon-bar" [style.background]="state().accentColor"></span>
+        }
+      }
+    </div>
+
+    <!-- Live Race Number Roundel + Identity Overlay -->
+    <div class="stage-identity-overlay">
+      <div
+        class="race-roundel"
+        [style.border-color]="state().accentColor"
+        aria-label="Race number roundel"
+      >
+        <span class="roundel-prefix">NO.</span>
+        <span class="roundel-number studio-mono">{{ displayNumber() }}</span>
+      </div>
+
+      <div class="identity-meta">
+        <div class="identity-skin-row">
+          <span class="identity-skinname">{{ displaySkinName() }}</span>
+          <span class="studio-badge studio-mono">{{ displayCountry() }}</span>
+        </div>
+        <div class="identity-sub-row">
+          <span class="identity-driver">{{ displayDriverName() }}</span>
+          <span class="identity-sep" aria-hidden="true">/</span>
+          <span class="identity-team">{{ displayTeam() }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-telemetry-tag">
+      <span class="studio-badge">{{ finishLabel() }}</span>
+      <span class="studio-badge">{{ liveryLabel() }}</span>
+    </div>
+  </div>
+
+  <!-- Live Asset Cards -->
+  <div class="stage-assets-grid">
+    <article class="studio-surface asset-card" aria-label="License Plate Preview">
+      <div class="asset-card-head">
+        <span class="studio-label">License Plate</span>
+        <span class="asset-file-tag studio-mono">Plate_D.dds</span>
+      </div>
+
+      <div class="plate-preview" role="img" [attr.aria-label]="'Plate ' + plateCountry() + ' ' + displayNumber()">
+        <div class="plate-country-band">
+          <span class="plate-stars" aria-hidden="true">AC</span>
+          <span class="plate-country-code studio-mono">{{ plateCountry() }}</span>
+        </div>
+        <div class="plate-number-body">
+          <span class="plate-number studio-mono">{{ displayNumber() }}</span>
+          <span class="plate-team-micro">{{ displayTeam() }}</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="studio-surface asset-card" aria-label="Livery Swatch Preview">
+      <div class="asset-card-head">
+        <span class="studio-label">Livery Swatch</span>
+        <span class="studio-badge">{{ finishLabel() }} / {{ liveryLabel() }}</span>
+      </div>
+
+      <div class="livery-preview-row">
+        <div
+          class="livery-gradient-swatch"
+          [style.background]="liveryGradient()"
+          [attr.aria-label]="'Live ' + liveryLabel() + ' livery gradient'"
+        ></div>
+
+        @if (selectedCar().liveryImageUrl) {
+          <div class="livery-asset-thumb" title="Base livery.png texture">
+            <img
+              [src]="selectedCar().liveryImageUrl"
+              [alt]="selectedCar().name + ' base livery texture'"
+              [style.filter]="carImageFilter()"
+            />
+            <span class="livery-asset-caption studio-mono">livery.png</span>
+          </div>
+        }
+      </div>
+
+      <div class="color-pills-row">
+        <span class="color-pill studio-mono">
+          <span class="swatch-dot" [style.background]="state().primaryColor"></span>
+          <span>P {{ state().primaryColor }}</span>
+        </span>
+        <span class="color-pill studio-mono">
+          <span class="swatch-dot" [style.background]="state().secondaryColor"></span>
+          <span>S {{ state().secondaryColor }}</span>
+        </span>
+        <span class="color-pill studio-mono">
+          <span class="swatch-dot" [style.background]="state().accentColor"></span>
+          <span>A {{ state().accentColor }}</span>
+        </span>
+      </div>
+    </article>
+  </div>
+
+  <!-- Driver & Pit Crew Summary Strip -->
+  <div class="studio-surface gear-summary-strip" aria-label="Driver and Pit Crew Gear Summary">
+    <div class="gear-group">
+      <span class="gear-group-title studio-mono">[driver_no_HANS]</span>
+      <ul class="gear-list">
+        @for (item of driverGear(); track item.role) {
+          <li class="gear-item" [title]="item.rawValue">
+            <span class="swatch-dot" [style.background]="item.swatchHex" aria-hidden="true"></span>
+            <span class="gear-role">{{ item.role }}:</span>
+            <span class="gear-label">{{ item.label }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="gear-divider" aria-hidden="true"></div>
+
+    <div class="gear-group">
+      <span class="gear-group-title studio-mono">[CREW]</span>
+      <ul class="gear-list">
+        @for (item of crewGear(); track item.role) {
+          <li class="gear-item" [title]="item.rawValue">
+            <span class="swatch-dot" [style.background]="item.swatchHex" aria-hidden="true"></span>
+            <span class="gear-role">{{ item.role }}:</span>
+            <span class="gear-label">{{ item.label }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>
