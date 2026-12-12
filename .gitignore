@@ -1,1 +1,9 @@
+.venv/
+.env
+!.env.example
+.local_ac_cars/
+__pycache__/
+*.pyc
+.DS_Store
+*.egg-info/
 /api/.env

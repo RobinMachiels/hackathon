@@ -1,3 +1,9 @@
+mcp
+pillow
+numpy
+requests
+pydantic
+python-dotenv
 mcp>=1.0.0
 pillow>=10.0.0
 numpy>=1.26.0
