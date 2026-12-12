@@ -37,7 +37,7 @@ describe('CustomizationStore', () => {
     store.selectCar('abarth500');
 
     expect(store.selectedCar().id).toBe('abarth500');
-    expect(store.selectedCar().hasPreviewAssets).toBe(false);
+    expect(store.selectedCar().hasPreviewAssets).toBe(true);
     expect(store.state().crewBrand).toBe('\\abarth');
     expect(store.skinIni()).toContain('BRAND=\\abarth');
   });
