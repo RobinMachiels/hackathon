@@ -1,0 +1,118 @@
+{
+  "car_id": "abarth500",
+  "display_name": "Abarth 500 EsseEsse",
+  "reference_skins_dir": "abarth500/abarth500/skins",
+  "base_skins": [
+    "black_red",
+    "0_white_scorpion"
+  ],
+  "default_base_skin": "black_red",
+  "textures": {
+    "SkinBase_DEFAULT.dds": {
+      "width": 2048,
+      "height": 2048,
+      "format": "DXT5",
+      "mipmaps": 6,
+      "expected_size": 5591168,
+      "preserve_alpha": true
+    },
+    "Plate_D.dds": {
+      "width": 1024,
+      "height": 256,
+      "format": "DXT1",
+      "mipmaps": 9,
+      "expected_size": 174904
+    },
+    "Plate_NM.dds": {
+      "width": 1024,
+      "height": 256,
+      "format": "DXT1",
+      "mipmaps": 9,
+      "expected_size": 174904
+    },
+    "ac_crew.dds": {
+      "width": 512,
+      "height": 512,
+      "format": "DXT3",
+      "mipmaps": 1,
+      "expected_size": 262272
+    },
+    "MAT_plancia.dds": {
+      "width": 16,
+      "height": 16,
+      "format": "DXT5",
+      "mipmaps": 5,
+      "expected_size": 496
+    },
+    "metal_detail.dds": {
+      "width": 32,
+      "height": 32,
+      "format": "BGRA32",
+      "mipmaps": 5,
+      "expected_size": 5584,
+      "copy_only": true
+    }
+  },
+  "uv_zones": {
+    "note": "Normalized coordinates (x0, y0, x1, y1) and verified 3D rotation angles in degrees (positive = CCW, negative = CW).",
+    "hood": {
+      "box": [0.10, 0.08, 0.42, 0.36],
+      "rotation": 0,
+      "logo_box": [0.18, 0.14, 0.34, 0.30],
+      "text_center": [0.26, 0.32],
+      "kind": "panel"
+    },
+    "roof": {
+      "box": [0.54, 0.18, 0.90, 0.48],
+      "rotation": -90,
+      "logo_box": [0.64, 0.25, 0.80, 0.41],
+      "text_center": [0.72, 0.44],
+      "kind": "panel"
+    },
+    "rear_hatch": {
+      "box": [0.58, 0.56, 0.88, 0.78],
+      "rotation": -90,
+      "logo_box": [0.67, 0.61, 0.79, 0.73],
+      "text_center": [0.73, 0.75],
+      "kind": "panel"
+    },
+    "left_door": {
+      "box": [0.04, 0.44, 0.48, 0.68],
+      "rotation": 90,
+      "stripe_box": [0.04, 0.60, 0.48, 0.66],
+      "logo_box": [0.18, 0.47, 0.32, 0.61],
+      "text_center": [0.26, 0.63],
+      "kind": "side"
+    },
+    "right_door": {
+      "box": [0.04, 0.72, 0.48, 0.96],
+      "rotation": -90,
+      "stripe_box": [0.04, 0.74, 0.48, 0.80],
+      "logo_box": [0.18, 0.79, 0.32, 0.93],
+      "text_center": [0.26, 0.77],
+      "kind": "side"
+    },
+    "left_mirror": {
+      "box": [0.84, 0.04, 0.96, 0.14],
+      "rotation": 0,
+      "kind": "accent"
+    },
+    "right_mirror": {
+      "box": [0.84, 0.84, 0.96, 0.94],
+      "rotation": 0,
+      "kind": "accent"
+    }
+  },
+  "skin_ini_defaults": {
+    "driver_no_HANS": {
+      "SUIT": "\\sparco\\black",
+      "GLOVES": "\\sparco_racecars_tide_rg9\\red",
+      "HELMET": "\\helmet_base_red\\6"
+    },
+    "CREW": {
+      "SUIT": "\\type1\\red_black",
+      "HELMET": "\\red",
+      "BRAND": "\\abarth"
+    }
+  }
+}
