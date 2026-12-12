@@ -176,7 +176,7 @@ def list_cars() -> dict[str, Any]:
             cars.append(
                 {
                     "car_id": car_id,
-                    "name": data.get("name", car_id),
+                    "name": data.get("display_name") or data.get("name") or car_id,
                     "template_path": str(template_path),
                     "base_skins": data.get("base_skins", ["black_red", "0_white_scorpion"]),
                     "metadata": data,

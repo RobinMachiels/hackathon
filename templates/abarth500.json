@@ -1,5 +1,6 @@
 {
   "car_id": "abarth500",
+  "name": "Abarth 500 EsseEsse",
   "display_name": "Abarth 500 EsseEsse",
   "reference_skins_dir": "abarth500/abarth500/skins",
   "base_skins": [
@@ -7,6 +8,8 @@
     "0_white_scorpion"
   ],
   "default_base_skin": "black_red",
+  "body_mask_skin": "pearl",
+  "accent_source_skin": "black_red",
   "textures": {
     "SkinBase_DEFAULT.dds": {
       "width": 2048,
@@ -53,54 +56,50 @@
       "copy_only": true
     }
   },
+  "accent_regions": {
+    "left_stripe": [0.5811, 0.1636, 0.6143, 0.5908],
+    "right_stripe": [0.7354, 0.1636, 0.7666, 0.5908],
+    "mirror_bottom": [0.5249, 0.9253, 0.6387, 0.9941],
+    "mirror_right": [0.8740, 0.6836, 0.9844, 0.7544]
+  },
+  "stripe_wordmark_boxes": {
+    "left": {
+      "box": [0.5918, 0.4599, 0.6040, 0.5508],
+      "rotation": 90
+    },
+    "right": {
+      "box": [0.7446, 0.4599, 0.7563, 0.5508],
+      "rotation": -90
+    }
+  },
   "uv_zones": {
-    "note": "Normalized coordinates (x0, y0, x1, y1) and verified 3D rotation angles in degrees (positive = CCW, negative = CW).",
+    "note": "Normalized coordinates (x0, y0, x1, y1) and verified 3D rotation angles in degrees (positive = CCW, negative = CW), measured from abarth500/skins/spotify.",
     "hood": {
-      "box": [0.10, 0.08, 0.42, 0.36],
+      "kind": "hood",
       "rotation": 0,
-      "logo_box": [0.18, 0.14, 0.34, 0.30],
-      "text_center": [0.26, 0.32],
-      "kind": "panel"
-    },
-    "roof": {
-      "box": [0.54, 0.18, 0.90, 0.48],
-      "rotation": -90,
-      "logo_box": [0.64, 0.25, 0.80, 0.41],
-      "text_center": [0.72, 0.44],
-      "kind": "panel"
-    },
-    "rear_hatch": {
-      "box": [0.58, 0.56, 0.88, 0.78],
-      "rotation": -90,
-      "logo_box": [0.67, 0.61, 0.79, 0.73],
-      "text_center": [0.73, 0.75],
-      "kind": "panel"
+      "logo_box": [0.2109, 0.6689, 0.2891, 0.7471],
+      "wordmark_box": [0.1816, 0.7539, 0.3184, 0.7910],
+      "accent_line": [0.1816, 0.7969, 0.3184, 0.8008]
     },
     "left_door": {
-      "box": [0.04, 0.44, 0.48, 0.68],
+      "kind": "door_lockup",
       "rotation": 90,
-      "stripe_box": [0.04, 0.60, 0.48, 0.66],
-      "logo_box": [0.18, 0.47, 0.32, 0.61],
-      "text_center": [0.26, 0.63],
-      "kind": "side"
+      "lockup_box": [0.5273, 0.3174, 0.5684, 0.4717]
     },
     "right_door": {
-      "box": [0.04, 0.72, 0.48, 0.96],
+      "kind": "door_lockup",
       "rotation": -90,
-      "stripe_box": [0.04, 0.74, 0.48, 0.80],
-      "logo_box": [0.18, 0.79, 0.32, 0.93],
-      "text_center": [0.26, 0.77],
-      "kind": "side"
+      "lockup_box": [0.7822, 0.3145, 0.8232, 0.4688]
     },
-    "left_mirror": {
-      "box": [0.84, 0.04, 0.96, 0.14],
-      "rotation": 0,
-      "kind": "accent"
+    "roof": {
+      "kind": "logo_only",
+      "rotation": -90,
+      "logo_box": [0.8066, 0.8237, 0.9165, 0.9336]
     },
-    "right_mirror": {
-      "box": [0.84, 0.84, 0.96, 0.94],
-      "rotation": 0,
-      "kind": "accent"
+    "rear_hatch": {
+      "kind": "logo_only",
+      "rotation": -90,
+      "logo_box": [0.2769, 0.2515, 0.3188, 0.2935]
     }
   },
   "skin_ini_defaults": {
