@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-<<<<<<< HEAD
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
@@ -132,28 +131,5 @@ describe('App & Configurator Integration', () => {
     expect(successBanner).toBeTruthy();
     expect(successBanner?.textContent).toContain('Mock Export');
     expect(successBanner?.textContent).toContain('ID:');
-=======
-import { App } from './app';
-
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    })
-      .compileComponents();
-  });
-
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, racecar-customizer');
->>>>>>> 5381720ca3185625b9bfb03721dfddafae0028ff
   });
 });
