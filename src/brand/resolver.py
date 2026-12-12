@@ -6,12 +6,14 @@ import os
 from pathlib import Path
 import re
 import tempfile
-from typing import Optional
+from typing import Literal, Optional
 
 import dotenv
 
 from src.brand.image_utils import normalize_logo_bytes, save_png
+from src.brand.monogram import generate_monogram_logo
 from src.brand.palette import build_livery_palette, get_curated_brand
+from src.brand.pollinations import generate_custom_art
 from src.brand.sources import fetch_logo_candidates
 
 
@@ -142,11 +144,14 @@ def lookup_brand(
     car_id: str = "abarth500",
     cache_dir: Optional[str] = None,
     force_refresh: bool = False,
+    fallback_mode: Literal["none", "monogram", "pollinations"] = "none",
 ) -> dict:
     dotenv.load_dotenv()
 
     if not isinstance(company_name, str) or not company_name.strip():
         raise ValueError("company_name must be a non-empty string")
+    if fallback_mode not in ("none", "monogram", "pollinations"):
+        raise ValueError(f"Unsupported fallback_mode: {fallback_mode!r}")
 
     slug = _slugify_brand(company_name)
     if not slug:
@@ -196,13 +201,54 @@ def lookup_brand(
             resolved_domain = candidate.domain
         break
 
-    palette_info = build_livery_palette(
-        company_name,
-        logo_png_bytes=usable_png_bytes,
-        domain=resolved_domain,
-    )
-
     brand_name = _resolve_brand_name(company_name, curated, metadata)
+
+    if saved_logo_path is None and fallback_mode != "none":
+        palette_info = build_livery_palette(
+            company_name,
+            logo_png_bytes=None,
+            domain=resolved_domain,
+        )
+        if fallback_mode == "monogram":
+            mono_bytes = generate_monogram_logo(
+                brand_name,
+                primary_color=palette_info["primary_color"],
+                accent_color=palette_info["accent_color"],
+            )
+            norm_bytes, usable_logo_info = normalize_logo_bytes(mono_bytes, remove_bg=False)
+            saved_logo_path = save_png(norm_bytes, png_path)
+            usable_png_bytes = norm_bytes
+            logo_source = "monogram_fallback"
+        elif fallback_mode == "pollinations":
+            art = generate_custom_art(
+                f"{brand_name} racing brand emblem",
+                kind="logo",
+                primary_color=palette_info["primary_color"],
+                accent_color=palette_info["accent_color"],
+                fallback_label=brand_name,
+                cache_dir=str(cache_root),
+            )
+            logo_source = art["source"]
+            usable_logo_info = {
+                "width": art["width"],
+                "height": art["height"],
+                "had_transparency": True,
+                "bg_removed": art["bg_removed"],
+                "transparent_ratio": art["transparent_ratio"],
+            }
+            if logo_source == "pollinations" and art.get("logo_path"):
+                art_bytes = Path(art["logo_path"]).read_bytes()
+                saved_logo_path = save_png(art_bytes, png_path)
+                usable_png_bytes = art_bytes
+            else:
+                saved_logo_path = art.get("logo_path")
+    else:
+        palette_info = build_livery_palette(
+            company_name,
+            logo_png_bytes=usable_png_bytes,
+            domain=resolved_domain,
+        )
+
     raw_plate = curated.get("plate_text") if curated else brand_name
     plate_text = _build_plate_text(str(raw_plate or brand_name))
 
@@ -231,7 +277,7 @@ def lookup_brand(
         "cached": False,
     }
 
-    if saved_logo_path is not None:
+    if saved_logo_path is not None and logo_source != "monogram_fallback":
         _write_json_atomic(resolved, json_path)
 
     return resolved
