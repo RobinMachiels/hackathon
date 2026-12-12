@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import colorsys
 import json
 import os
 import re
@@ -754,20 +755,20 @@ def _apply_uv_zones(
 
 
 def _build_livery_png(spec: LiverySpec, logo_img: Image.Image) -> Image.Image:
-    """Create a 256x256 Assetto Corsa UI livery badge matching the clean Spotify badge style."""
-    size = 256
+    """Create a 64x64 Assetto Corsa UI livery badge matching the stock/Spotify badge style."""
+    render_size = 256
     primary = np.array(_hex_to_rgb(spec.primary_color), dtype=np.float32)
     accent = np.array(_hex_to_rgb(spec.accent_color), dtype=np.float32)
     upper_left = tuple(np.clip(np.rint(primary * 0.82 + accent * 0.18), 0, 255).astype(int))
     lower_right = tuple(int(c) for c in primary)
 
-    img = Image.new("RGBA", (size, size), (*lower_right, 255))
+    img = Image.new("RGBA", (render_size, render_size), (*lower_right, 255))
     draw = ImageDraw.Draw(img)
-    draw.polygon([(0, 0), (size, 0), (0, size)], fill=(*upper_left, 255))
+    draw.polygon([(0, 0), (render_size, 0), (0, render_size)], fill=(*upper_left, 255))
 
     badge = _fit_into_box(logo_img, 170, 170)
-    img.alpha_composite(badge, ((size - badge.width) // 2, (size - badge.height) // 2))
-    return img
+    img.alpha_composite(badge, ((render_size - badge.width) // 2, (render_size - badge.height) // 2))
+    return img.resize((64, 64), Image.Resampling.LANCZOS)
 
 
 def _build_preview_jpg_fallback(
@@ -899,7 +900,73 @@ def _build_preview_jpg(
     return preview_rgba.convert("RGB")
 
 
-def _build_skin_ini(template: dict[str, Any], base_dir: Optional[Path] = None) -> str:
+def _skin_ini_preset_for_accent(hex_color: str) -> tuple[dict[str, str], dict[str, str]]:
+    """Map an accent hex color to verified Assetto Corsa driver/crew gear presets."""
+    r, g, b = _hex_to_rgb(hex_color)
+    h, s, _v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
+    deg = h * 360.0
+
+    if s >= 0.18 and 75.0 <= deg < 165.0:
+        return (
+            {
+                "SUIT": "\\sparco\\black",
+                "GLOVES": "\\sparco_racecars_tide_rg9\\black",
+                "HELMET": "\\helmet_base_black\\1",
+            },
+            {"SUIT": "\\type1\\green_black", "HELMET": "\\green"},
+        )
+    if s >= 0.18 and (deg >= 330.0 or deg < 35.0):
+        return (
+            {
+                "SUIT": "\\sparco\\black",
+                "GLOVES": "\\sparco_racecars_tide_rg9\\red",
+                "HELMET": "\\helmet_base_red\\6",
+            },
+            {"SUIT": "\\type1\\red_black", "HELMET": "\\red"},
+        )
+    if s >= 0.18 and 165.0 <= deg < 275.0:
+        return (
+            {
+                "SUIT": "\\sparco\\blue",
+                "GLOVES": "\\sparco_racecars_tide_rg9\\blue",
+                "HELMET": "\\helmet_base_blue\\7",
+            },
+            {"SUIT": "\\type1\\blue_black", "HELMET": "\\white"},
+        )
+    return (
+        {
+            "SUIT": "\\sparco\\black",
+            "GLOVES": "\\sparco_roadcars_rg3.1\\black",
+            "HELMET": "\\helmet_base_black\\4",
+        },
+        {"SUIT": "\\type1\\white_black", "HELMET": "\\black"},
+    )
+
+
+def _build_skin_ini(
+    template: dict[str, Any],
+    base_dir: Optional[Path] = None,
+    spec: Optional[LiverySpec] = None,
+) -> str:
+    defaults = template.get("skin_ini_defaults", {})
+    if spec is not None and ("driver_no_HANS" in defaults or "CREW" in defaults):
+        driver_kv, crew_kv = _skin_ini_preset_for_accent(spec.accent_color)
+        brand = (
+            defaults.get("CREW", {}).get("BRAND")
+            or f"\\{template.get('car_id', 'abarth')}"
+        )
+        sections = {
+            "driver_no_HANS": driver_kv,
+            "CREW": {**crew_kv, "BRAND": brand},
+        }
+        lines: list[str] = []
+        for section, kv in sections.items():
+            lines.append(f"[{section}]")
+            for key, val in kv.items():
+                lines.append(f"{key}={val}")
+            lines.append("")
+        return "\n".join(lines).strip() + "\n"
+
     if base_dir is not None:
         ref_ini = _find_file_ci(base_dir, "skin.ini")
         if ref_ini is not None:
@@ -907,8 +974,7 @@ def _build_skin_ini(template: dict[str, Any], base_dir: Optional[Path] = None) -
             if text:
                 return text + "\n"
 
-    defaults = template.get("skin_ini_defaults", {})
-    lines: list[str] = []
+    lines = []
     for section, kv in defaults.items():
         lines.append(f"[{section}]")
         for key, val in kv.items():
@@ -1088,7 +1154,7 @@ def compile_skin(
     written_files.append(str(ui_skin_path))
 
     skin_ini_path = out_dir / "skin.ini"
-    skin_ini_path.write_text(_build_skin_ini(template, base_dir=base_dir), encoding="utf-8")
+    skin_ini_path.write_text(_build_skin_ini(template, base_dir=base_dir, spec=spec), encoding="utf-8")
     written_files.append(str(skin_ini_path))
 
     return {
