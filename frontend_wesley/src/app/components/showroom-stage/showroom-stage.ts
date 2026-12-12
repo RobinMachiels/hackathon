@@ -41,8 +41,8 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-// Parses a #rrggbb or #rgb hex string into normalized HSL components.
-function hexToHsl(hex: string): HslColor {
+// Normalizes #rgb or #rrggbb into a 6-digit #rrggbb hex string, or returns a fallback.
+function normalizeHex6(hex: string, fallback = '#9e0b22'): string {
   const cleaned = hex.trim().replace('#', '');
   const full =
     cleaned.length === 3
@@ -52,9 +52,12 @@ function hexToHsl(hex: string): HslColor {
           .join('')
       : cleaned;
 
-  if (!/^[0-9a-fA-F]{6}$/.test(full)) {
-    return { h: 0, s: 0, l: 0.5 };
-  }
+  return /^[0-9a-fA-F]{6}$/.test(full) ? `#${full.toLowerCase()}` : fallback;
+}
+
+// Parses a #rrggbb or #rgb hex string into normalized HSL components.
+function hexToHsl(hex: string): HslColor {
+  const full = normalizeHex6(hex, '#808080').slice(1);
 
   const r = parseInt(full.slice(0, 2), 16) / 255;
   const g = parseInt(full.slice(2, 4), 16) / 255;
@@ -187,14 +190,18 @@ export class ShowroomStage {
   });
 
   readonly studioFloorGlow = computed(() => {
-    const { primaryColor, secondaryColor, accentColor, liveryStyle } = this.state();
-    if (liveryStyle === 'two-tone') {
-      return `radial-gradient(ellipse 52% 28% at 38% 82%, ${primaryColor}55, transparent 70%), radial-gradient(ellipse 46% 24% at 68% 80%, ${secondaryColor}55, transparent 70%)`;
+    const current = this.state();
+    const primary = normalizeHex6(current.primaryColor);
+    const secondary = normalizeHex6(current.secondaryColor, '#1c1f24');
+    const accent = normalizeHex6(current.accentColor, '#eef1f5');
+
+    if (current.liveryStyle === 'two-tone') {
+      return `radial-gradient(ellipse 52% 28% at 38% 82%, ${primary}55, transparent 70%), radial-gradient(ellipse 46% 24% at 68% 80%, ${secondary}55, transparent 70%)`;
     }
-    if (liveryStyle === 'stripe') {
-      return `radial-gradient(ellipse 62% 28% at 50% 82%, ${primaryColor}48, transparent 72%), radial-gradient(ellipse 36% 16% at 52% 84%, ${accentColor}30, transparent 70%)`;
+    if (current.liveryStyle === 'stripe') {
+      return `radial-gradient(ellipse 62% 28% at 50% 82%, ${primary}48, transparent 72%), radial-gradient(ellipse 36% 16% at 52% 84%, ${accent}30, transparent 70%)`;
     }
-    return `radial-gradient(ellipse 60% 28% at 50% 82%, ${primaryColor}4d, transparent 72%)`;
+    return `radial-gradient(ellipse 60% 28% at 50% 82%, ${primary}4d, transparent 72%)`;
   });
 
   readonly finishLabel = computed(() => FINISH_LABELS[this.state().finish]);
