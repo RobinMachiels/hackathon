@@ -1,0 +1,491 @@
+@if (studioBanner(); as banner) {
+  <div
+    class="studio-banner"
+    [class.studio-banner--success]="banner.kind === 'success'"
+    [class.studio-banner--error]="banner.kind === 'error'"
+    role="status"
+    aria-live="polite"
+  >
+    <span>{{ banner.text }}</span>
+    <button type="button" class="banner-dismiss" (click)="studioBanner.set(null)" aria-label="Dismiss notification">
+      ✕
+    </button>
+  </div>
+}
+
+<div class="studio-grid">
+  <!-- Left: Livery Builder (Mode A + Mode B) -->
+  <section class="studio-panel builder-card" aria-labelledby="builder-heading">
+    <header class="card-header">
+      <div>
+        <span class="studio-label">Deterministic Compiler</span>
+        <h2 id="builder-heading" class="card-title">Livery Studio</h2>
+      </div>
+      <div class="mode-switch" role="tablist" aria-label="Livery creation mode">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="mode() === 'brand'"
+          class="mode-btn"
+          [class.mode-btn--active]="mode() === 'brand'"
+          (click)="setMode('brand')"
+        >
+          Mode A · Brand Lookup
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="mode() === 'custom'"
+          class="mode-btn"
+          [class.mode-btn--active]="mode() === 'custom'"
+          (click)="setMode('custom')"
+        >
+          Mode B · Custom &amp; AI Art
+        </button>
+      </div>
+    </header>
+
+    <!-- Car Selector -->
+    <div class="car-row">
+      <div class="field-group">
+        <label for="studio-car-select" class="studio-label">Target Car Template</label>
+        <select
+          id="studio-car-select"
+          class="studio-input"
+          [value]="spec().car_id"
+          [disabled]="loadingCars()"
+          (change)="onCarChange($any($event.target).value)"
+        >
+          @if (cars().length === 0) {
+            <option value="abarth500">Abarth 500 EsseEsse (abarth500)</option>
+          }
+          @for (car of cars(); track car.car_id) {
+            <option [value]="car.car_id">{{ car.display_name }} ({{ car.car_id }})</option>
+          }
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="studio-base-skin" class="studio-label">Base Skin Pack</label>
+        <select
+          id="studio-base-skin"
+          class="studio-input"
+          [value]="spec().base_skin"
+          (change)="updateSpecField('base_skin', $any($event.target).value)"
+        >
+          @for (baseSkin of availableBaseSkins(); track baseSkin) {
+            <option [value]="baseSkin">{{ baseSkin }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <!-- Mode A: Brand Lookup -->
+    @if (mode() === 'brand') {
+      <form class="brand-lookup-box studio-surface" (submit)="onLookupBrand($event)">
+        <div class="brand-lookup-header">
+          <label for="brand-company-input" class="studio-label">Company / Brand Name</label>
+          @if (brandSourceLabel(); as srcLabel) {
+            <span class="studio-badge">Source: {{ srcLabel }}</span>
+          }
+        </div>
+        <div class="brand-lookup-row">
+          <input
+            id="brand-company-input"
+            type="text"
+            class="studio-input"
+            placeholder="e.g. Spotify, Red Bull, Porsche, IKEA"
+            [value]="companyQuery()"
+            (input)="companyQuery.set($any($event.target).value)"
+          />
+          <button
+            type="submit"
+            class="studio-btn studio-btn--primary"
+            [disabled]="lookingUpBrand() || !companyQuery().trim()"
+          >
+            {{ lookingUpBrand() ? 'Looking up…' : 'Lookup Brand' }}
+          </button>
+        </div>
+
+        @if (brandLogoPreviewUrl(); as logoUrl) {
+          <div class="brand-logo-preview">
+            <div class="brand-logo-thumb">
+              <app-auth-image [src]="logoUrl" [alt]="spec().brand_name + ' logo preview'" />
+            </div>
+            <div class="brand-logo-meta">
+              <span class="studio-label">Resolved Brand Logo</span>
+              <span class="studio-mono">{{ spec().brand_name }}</span>
+            </div>
+          </div>
+        }
+      </form>
+    }
+
+    <!-- Compile Spec Form -->
+    <form class="spec-form" (submit)="onCompileLivery($event)">
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label for="spec-brand-name" class="studio-label">Brand / Wordmark</label>
+          <input
+            id="spec-brand-name"
+            type="text"
+            class="studio-input"
+            [value]="spec().brand_name"
+            (input)="updateSpecField('brand_name', $any($event.target).value)"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="spec-skin-name" class="studio-label">AC Display Name</label>
+          <input
+            id="spec-skin-name"
+            type="text"
+            class="studio-input"
+            [value]="spec().skin_name"
+            (input)="updateSpecField('skin_name', $any($event.target).value)"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="spec-folder-name" class="studio-label">Skin Folder Name</label>
+          <input
+            id="spec-folder-name"
+            type="text"
+            class="studio-input studio-mono"
+            [value]="spec().skin_folder_name"
+            [attr.aria-invalid]="!folderValid()"
+            (input)="onFolderNameInput($any($event.target).value)"
+          />
+          @if (!folderValid()) {
+            <span class="field-error">Use lowercase letters, numbers, and underscores only.</span>
+          }
+        </div>
+
+        <div class="field-group">
+          <label for="spec-car-number" class="studio-label">Car Number</label>
+          <input
+            id="spec-car-number"
+            type="text"
+            class="studio-input studio-mono"
+            maxlength="4"
+            [value]="spec().car_number"
+            (input)="updateSpecField('car_number', $any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <!-- Colors -->
+      <div class="colors-row">
+        <div class="color-control">
+          <label for="color-primary" class="studio-label">Primary</label>
+          <div class="color-inputs">
+            <input
+              id="color-primary"
+              type="color"
+              class="color-swatch"
+              [value]="spec().primary_color"
+              (input)="updateSpecField('primary_color', $any($event.target).value.toUpperCase())"
+            />
+            <input
+              type="text"
+              aria-label="Primary color hex"
+              class="studio-input studio-mono"
+              [value]="spec().primary_color"
+              (input)="updateSpecField('primary_color', $any($event.target).value)"
+            />
+          </div>
+        </div>
+
+        <div class="color-control">
+          <label for="color-accent" class="studio-label">Accent</label>
+          <div class="color-inputs">
+            <input
+              id="color-accent"
+              type="color"
+              class="color-swatch"
+              [value]="spec().accent_color"
+              (input)="updateSpecField('accent_color', $any($event.target).value.toUpperCase())"
+            />
+            <input
+              type="text"
+              aria-label="Accent color hex"
+              class="studio-input studio-mono"
+              [value]="spec().accent_color"
+              (input)="updateSpecField('accent_color', $any($event.target).value)"
+            />
+          </div>
+        </div>
+
+        <div class="color-control">
+          <label for="color-text" class="studio-label">Wordmark Text</label>
+          <div class="color-inputs">
+            <input
+              id="color-text"
+              type="color"
+              class="color-swatch"
+              [value]="spec().text_color"
+              (input)="updateSpecField('text_color', $any($event.target).value.toUpperCase())"
+            />
+            <input
+              type="text"
+              aria-label="Text color hex"
+              class="studio-input studio-mono"
+              [value]="spec().text_color"
+              (input)="updateSpecField('text_color', $any($event.target).value)"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Plate & Team Identity -->
+      <div class="form-grid-3">
+        <div class="field-group">
+          <label for="spec-plate-text" class="studio-label">Plate Text (max 8)</label>
+          <input
+            id="spec-plate-text"
+            type="text"
+            maxlength="8"
+            class="studio-input studio-mono"
+            [value]="spec().plate_text"
+            (input)="updateSpecField('plate_text', $any($event.target).value.toUpperCase())"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="spec-driver" class="studio-label">Driver</label>
+          <input
+            id="spec-driver"
+            type="text"
+            class="studio-input"
+            [value]="spec().driver_name"
+            (input)="updateSpecField('driver_name', $any($event.target).value)"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="spec-team" class="studio-label">Team</label>
+          <input
+            id="spec-team"
+            type="text"
+            class="studio-input"
+            [value]="spec().team_name"
+            (input)="updateSpecField('team_name', $any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <!-- Mode B Art Prompt -->
+      @if (mode() === 'custom') {
+        <div class="art-prompt-box studio-surface">
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="custom-art-kind" class="studio-label">AI Art Type</label>
+              <select
+                id="custom-art-kind"
+                class="studio-input"
+                [value]="artKind()"
+                (change)="artKind.set($any($event.target).value)"
+              >
+                <option value="pattern">Body Pattern Overlay</option>
+                <option value="logo">Custom Emblem / Logo</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="custom-art-prompt" class="studio-label">Custom Art Prompt (Optional)</label>
+              <input
+                id="custom-art-prompt"
+                type="text"
+                class="studio-input"
+                placeholder="e.g. cybernetic carbon geometric stripes with neon lime"
+                [value]="artPrompt()"
+                (input)="artPrompt.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+        </div>
+      }
+
+      <div class="compile-actions">
+        <button
+          type="submit"
+          class="studio-btn studio-btn--primary compile-btn"
+          [disabled]="!canCompile()"
+        >
+          {{ compiling() ? 'Compiling DDS & Packing skin.zip…' : 'Compile & Save Livery' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Right: 2D Authenticated Preview Stage -->
+  <section class="studio-panel preview-card" aria-labelledby="preview-heading">
+    <header class="card-header">
+      <div>
+        <span class="studio-label">Compiled 2D Asset</span>
+        <h2 id="preview-heading" class="card-title">Livery Preview</h2>
+      </div>
+      @if (activeLivery(); as current) {
+        <span class="studio-badge studio-badge--accent studio-mono">
+          {{ current.car_id }} / {{ current.skin_folder_name }}
+        </span>
+      }
+    </header>
+
+    @if (activeLivery(); as current) {
+      <div class="preview-frame studio-surface">
+        <app-auth-image
+          [src]="current.preview_url"
+          [alt]="current.skin_name + ' 2D Assetto Corsa preview'"
+        />
+      </div>
+
+      <div class="preview-meta">
+        <div class="meta-row">
+          <span class="studio-label">Skin Name</span>
+          <span class="meta-value">{{ current.skin_name }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="studio-label">Brand</span>
+          <span class="meta-value">{{ current.brand_name }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="studio-label">ZIP SHA-256</span>
+          <span class="meta-value studio-mono">{{ current.zip_sha256.slice(0, 16) }}…</span>
+        </div>
+      </div>
+
+      <div class="preview-deploy-bar">
+        <button
+          type="button"
+          class="studio-btn studio-btn--primary sync-all-btn"
+          [disabled]="deployingKey() !== null"
+          (click)="deployLivery(current, 'all')"
+        >
+          {{ deployingKey() === current.id + ':all' ? 'Queueing…' : 'Sync to All Rigs' }}
+        </button>
+        <a routerLink="/rigs" class="studio-btn">Open Rig Board</a>
+      </div>
+    } @else {
+      <div class="preview-empty studio-surface">
+        <p>Compile a livery or select one from the library below to inspect its 2D <code class="studio-mono">preview.jpg</code>.</p>
+      </div>
+    }
+  </section>
+</div>
+
+<!-- Bottom: Searchable Livery Library -->
+<section class="studio-panel library-card" aria-labelledby="library-heading">
+  <header class="library-header">
+    <div>
+      <span class="studio-label">Master Box Cache</span>
+      <h2 id="library-heading" class="card-title">
+        Livery Library <span class="count-pill studio-mono">{{ libraryTotal() }}</span>
+      </h2>
+    </div>
+
+    <form class="library-filters" (submit)="onSearchSubmit($event)">
+      <select
+        aria-label="Filter library by car"
+        class="studio-input filter-select"
+        [value]="filterCarId()"
+        (change)="filterCarId.set($any($event.target).value); loadLibrary()"
+      >
+        <option value="">All Cars</option>
+        @for (car of cars(); track car.car_id) {
+          <option [value]="car.car_id">{{ car.display_name }}</option>
+        }
+      </select>
+
+      <input
+        type="search"
+        aria-label="Search liveries"
+        class="studio-input search-input"
+        placeholder="Search brand, skin name, folder…"
+        [value]="searchQuery()"
+        (input)="searchQuery.set($any($event.target).value)"
+      />
+
+      <button type="submit" class="studio-btn" [disabled]="libraryLoading()">
+        {{ libraryLoading() ? 'Loading…' : 'Search' }}
+      </button>
+    </form>
+  </header>
+
+  @if (rigs().length > 0) {
+    <div class="library-target-bar">
+      <label for="library-single-rig" class="studio-label">Single-Rig Deploy Target</label>
+      <select
+        id="library-single-rig"
+        class="studio-input target-select"
+        [value]="selectedSingleRig()"
+        (change)="selectedSingleRig.set($any($event.target).value)"
+      >
+        @for (rig of rigs(); track rig.id) {
+          <option [value]="rig.id">{{ rig.name }} ({{ rig.id }} · {{ rig.status }})</option>
+        }
+      </select>
+    </div>
+  }
+
+  @if (libraryItems().length === 0 && !libraryLoading()) {
+    <div class="library-empty studio-surface">
+      No compiled liveries match your current filter yet. Use Mode A or Mode B above to create one!
+    </div>
+  } @else {
+    <div class="library-grid">
+      @for (item of libraryItems(); track item.id) {
+        <article class="library-item studio-surface">
+          <button
+            type="button"
+            class="item-thumb-btn"
+            (click)="selectPreview(item)"
+            [attr.aria-label]="'Preview ' + item.skin_name"
+          >
+            <app-auth-image [src]="item.preview_url" [alt]="item.skin_name + ' preview'" />
+          </button>
+
+          <div class="item-body">
+            <div class="item-title-row">
+              <h3 class="item-title">{{ item.skin_name }}</h3>
+              <span class="studio-badge studio-mono">{{ item.car_id }}</span>
+            </div>
+            <p class="item-subtitle studio-mono">
+              {{ item.skin_folder_name }} · {{ item.created_at | date: 'short' }}
+            </p>
+            <div class="item-actions">
+              <button
+                type="button"
+                class="studio-btn studio-btn--primary btn-sm"
+                [disabled]="deployingKey() !== null"
+                (click)="deployLivery(item, 'all')"
+              >
+                Sync All
+              </button>
+              @if (selectedSingleRig(); as rigId) {
+                <button
+                  type="button"
+                  class="studio-btn btn-sm"
+                  [disabled]="deployingKey() !== null"
+                  (click)="deployLivery(item, rigId)"
+                >
+                  To {{ rigId }}
+                </button>
+              }
+              @if (auth.isAdmin()) {
+                <button
+                  type="button"
+                  class="studio-btn btn-sm btn-danger"
+                  [disabled]="deletingId() === item.id"
+                  (click)="deleteLivery(item)"
+                >
+                  {{ deletingId() === item.id ? '…' : 'Delete' }}
+                </button>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

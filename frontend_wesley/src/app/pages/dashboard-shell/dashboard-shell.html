@@ -1,0 +1,46 @@
+<div class="studio-shell dashboard-shell">
+  <header class="topbar studio-panel">
+    <div class="topbar-brand">
+      <span class="studio-label">Local Master Box · LAN Sync</span>
+      <h1 class="topbar-title">AC Multi-Rig Livery Studio</h1>
+    </div>
+
+    <nav class="topbar-nav" aria-label="Primary workspace navigation">
+      <a
+        routerLink="/studio"
+        routerLinkActive="nav-tab--active"
+        class="nav-tab"
+      >
+        Livery Studio &amp; Library
+      </a>
+      <a
+        routerLink="/rigs"
+        routerLinkActive="nav-tab--active"
+        class="nav-tab"
+      >
+        Multi-Rig Control Board
+      </a>
+    </nav>
+
+    <div class="topbar-user">
+      @if (auth.user(); as user) {
+        <span class="studio-badge" [class.studio-badge--accent]="user.role === 'admin'">
+          <span>{{ user.username }}</span>
+          <span class="role-chip">{{ user.role }}</span>
+        </span>
+      }
+      <button
+        type="button"
+        class="studio-btn logout-btn"
+        [disabled]="signingOut()"
+        (click)="onLogout()"
+      >
+        {{ signingOut() ? 'Signing out…' : 'Sign Out' }}
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard-content">
+    <router-outlet />
+  </main>
+</div>

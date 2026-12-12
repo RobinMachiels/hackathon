@@ -1,0 +1,20 @@
+# Example Caddy reverse-proxy configuration for Sim Rig #1 (Master Box)
+# Terminates HTTPS on LAN / Tailscale and proxies /api/* to FastAPI on 127.0.0.1:8000.
+# Replace `master-rig.local` with your Tailscale MagicDNS name or LAN hostname.
+
+master-rig.local {
+	# Local internal CA TLS (or use Tailscale certs / Let's Encrypt if public)
+	tls internal
+
+	# Proxy all Master Box REST API calls to FastAPI/uvicorn
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	# Serve built Angular dashboard (hackathon/frontend_wesley/dist/...)
+	handle {
+		root * ../frontend_wesley/dist/frontend_wesley/browser
+		try_files {path} /index.html
+		file_server
+	}
+}

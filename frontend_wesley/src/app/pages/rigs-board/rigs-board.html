@@ -1,0 +1,273 @@
+@if (actionBanner(); as banner) {
+  <div
+    class="board-banner"
+    [class.board-banner--success]="banner.kind === 'success'"
+    [class.board-banner--error]="banner.kind === 'error'"
+    role="status"
+    aria-live="polite"
+  >
+    <span>{{ banner.text }}</span>
+    <button type="button" class="banner-dismiss" (click)="actionBanner.set(null)" aria-label="Dismiss message">
+      ✕
+    </button>
+  </div>
+}
+
+<!-- Sync Control Header -->
+<section class="studio-panel control-header" aria-labelledby="control-board-heading">
+  <div class="control-top-row">
+    <div>
+      <span class="studio-label">Live Telemetry · 2-Second Polling</span>
+      <h2 id="control-board-heading" class="board-title">
+        Multi-Rig Control Board
+        <span class="studio-badge studio-mono">{{ onlineRigCount() }}/{{ rigs().length }} Online</span>
+      </h2>
+    </div>
+
+    <div class="control-meta-actions">
+      <span
+        class="studio-badge"
+        [class.poll-pill--live]="!pollingPaused() && !pollError()"
+        [class.poll-pill--paused]="pollingPaused()"
+        [class.poll-pill--error]="!!pollError()"
+        data-testid="polling-status-badge"
+      >
+        @if (pollingPaused()) {
+          Polling Paused (Tab Hidden)
+        } @else if (pollError()) {
+          Sync Error
+        } @else {
+          Live 2s Poll
+        }
+      </span>
+      @if (lastSyncedAt(); as synced) {
+        <span class="studio-mono synced-time">{{ synced | date: 'HH:mm:ss' }}</span>
+      }
+      <button type="button" class="studio-btn" (click)="pollOnce()">Refresh</button>
+      @if (auth.isAdmin()) {
+        <button
+          type="button"
+          class="studio-btn studio-btn--primary"
+          (click)="openProvisionModal()"
+        >
+          + Provision Rig
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Active Livery Dispatch Strip -->
+  <div class="dispatch-bar studio-surface">
+    @if (selectedLivery(); as active) {
+      <div class="dispatch-thumb">
+        <app-auth-image [src]="active.preview_url" [alt]="active.skin_name + ' preview'" />
+      </div>
+    }
+
+    <div class="dispatch-selector">
+      <label for="board-livery-select" class="studio-label">Livery Package to Dispatch / Remove</label>
+      <select
+        id="board-livery-select"
+        class="studio-input"
+        [value]="selectedLiveryId()"
+        (change)="selectedLiveryId.set($any($event.target).value)"
+      >
+        @if (liveries().length === 0) {
+          <option value="">No liveries compiled yet — compile one in Livery Studio</option>
+        }
+        @for (item of liveries(); track item.id) {
+          <option [value]="item.id">
+            {{ item.skin_name }} ({{ item.car_id }} / {{ item.skin_folder_name }})
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="dispatch-cta-group">
+      <button
+        type="button"
+        class="studio-btn studio-btn--primary sync-all-cta"
+        [disabled]="!selectedLivery() || busyKey() !== null"
+        (click)="syncToAllRigs()"
+      >
+        {{ busyKey() === 'sync:all' ? 'Syncing All…' : 'Sync to All Rigs' }}
+      </button>
+      <button
+        type="button"
+        class="studio-btn btn-danger"
+        [disabled]="!selectedLivery() || busyKey() !== null"
+        (click)="removeFromTarget('all')"
+      >
+        Remove from All
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Rig Cards Grid -->
+<section class="rigs-section" aria-labelledby="rigs-heading">
+  <h3 id="rigs-heading" class="section-heading">Registered Sim Rigs</h3>
+
+  @if (rigs().length === 0) {
+    <div class="studio-panel empty-rigs">
+      No rigs provisioned yet. Admins can click <strong>+ Provision Rig</strong> to register Sim Rig #1..#N.
+    </div>
+  } @else {
+    <div class="rigs-grid">
+      @for (rig of rigs(); track rig.id) {
+        <article class="studio-panel rig-card">
+          <header class="rig-card-header">
+            <div>
+              <h4 class="rig-name">{{ rig.name }}</h4>
+              <span class="rig-id studio-mono">{{ rig.id }}</span>
+            </div>
+            <span
+              class="studio-badge"
+              [class.rig-status--online]="rig.status === 'online'"
+              [class.rig-status--offline]="rig.status === 'offline'"
+              [class.rig-status--error]="rig.status === 'error'"
+            >
+              {{ rig.status }}
+            </span>
+          </header>
+
+          <dl class="rig-metrics">
+            <div class="metric-item">
+              <dt class="studio-label">AC Dir Write</dt>
+              <dd [class.writable-ok]="rig.writable_ok" [class.writable-bad]="!rig.writable_ok">
+                {{ rig.writable_ok ? 'Writable OK' : 'Not Verified' }}
+              </dd>
+            </div>
+            <div class="metric-item">
+              <dt class="studio-label">Installed Skins</dt>
+              <dd class="studio-mono">{{ rig.installed_count }}</dd>
+            </div>
+            <div class="metric-item">
+              <dt class="studio-label">Last Heartbeat</dt>
+              <dd class="studio-mono">
+                {{ rig.last_seen_at ? (rig.last_seen_at | date: 'shortTime') : 'Never' }}
+              </dd>
+            </div>
+          </dl>
+
+          @if (rig.ac_cars_dir) {
+            <p class="rig-path studio-mono" [title]="rig.ac_cars_dir">
+              {{ rig.ac_cars_dir }}
+            </p>
+          }
+
+          @if (rig.error_message) {
+            <p class="rig-error" role="alert">{{ rig.error_message }}</p>
+          }
+
+          <div class="rig-actions">
+            <button
+              type="button"
+              class="studio-btn studio-btn--primary btn-sm"
+              [disabled]="!selectedLivery() || busyKey() !== null"
+              (click)="deployToRig(rig.id)"
+            >
+              {{ busyKey() === 'deploy:' + rig.id ? 'Queueing…' : 'Deploy Selected' }}
+            </button>
+            <button
+              type="button"
+              class="studio-btn btn-sm btn-danger"
+              [disabled]="!selectedLivery() || busyKey() !== null"
+              (click)="removeFromTarget(rig.id)"
+            >
+              Remove Selected
+            </button>
+            @if (auth.isAdmin()) {
+              <button
+                type="button"
+                class="studio-btn btn-sm"
+                [disabled]="busyKey() !== null"
+                (click)="rotateToken(rig)"
+              >
+                Rotate Token
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+<!-- Deployments Live Feed -->
+<section class="studio-panel jobs-card" aria-labelledby="jobs-heading">
+  <header class="jobs-header">
+    <div>
+      <span class="studio-label">Queue &amp; Audit History</span>
+      <h3 id="jobs-heading" class="section-heading">Recent Deployment Jobs</h3>
+    </div>
+
+    <div class="jobs-filter">
+      <label for="jobs-rig-filter" class="studio-label">Filter Rig</label>
+      <select
+        id="jobs-rig-filter"
+        class="studio-input filter-select"
+        [value]="filterRigId()"
+        (change)="onRigFilterChange($any($event.target).value)"
+      >
+        <option value="">All Rigs</option>
+        @for (rig of rigs(); track rig.id) {
+          <option [value]="rig.id">{{ rig.name }} ({{ rig.id }})</option>
+        }
+      </select>
+    </div>
+  </header>
+
+  @if (deployments().length === 0) {
+    <div class="empty-jobs studio-surface">
+      No deployment jobs recorded yet. Select a livery and click <strong>Sync to All Rigs</strong>.
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="jobs-table">
+        <thead>
+          <tr>
+            <th scope="col">Rig</th>
+            <th scope="col">Action</th>
+            <th scope="col">Car / Skin</th>
+            <th scope="col">Status</th>
+            <th scope="col">Updated</th>
+            <th scope="col">Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (job of deployments(); track job.id) {
+            <tr>
+              <td class="studio-mono">{{ job.rig_id }}</td>
+              <td class="studio-mono">{{ job.action ?? 'install' }}</td>
+              <td class="studio-mono">
+                {{ job.car_id ?? '—' }} / {{ job.skin_folder_name ?? job.livery_id ?? '—' }}
+              </td>
+              <td>
+                <span
+                  class="studio-badge"
+                  [class.job-status--installed]="job.status === 'installed' || job.status === 'removed'"
+                  [class.job-status--active]="job.status === 'queued' || job.status === 'downloading'"
+                  [class.job-status--failed]="job.status === 'failed'"
+                >
+                  {{ job.status }}
+                </span>
+              </td>
+              <td class="studio-mono">
+                {{ job.updated_at ? (job.updated_at | date: 'HH:mm:ss') : '—' }}
+              </td>
+              <td class="job-error-cell">{{ job.error_message ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<app-rig-provision-modal
+  [open]="modalOpen()"
+  [initialReveal]="modalReveal()"
+  (closed)="closeModal()"
+  (rigUpdated)="pollOnce()"
+/>

@@ -1,0 +1,67 @@
+<main class="login-viewport">
+  <section class="login-card studio-panel" aria-labelledby="login-heading">
+    <header class="login-header">
+      <span class="studio-badge studio-badge--accent">Sim Rig #1 Master Box</span>
+      <h1 id="login-heading" class="login-title">AC Multi-Rig Livery Control</h1>
+      <p class="login-subtitle">
+        Sign in with your pit operator or admin credentials to compile liveries and sync rigs over LAN.
+      </p>
+    </header>
+
+    <form class="login-form" (submit)="onSubmit($event)" novalidate>
+      <div class="field-group">
+        <label for="login-username" class="studio-label">Username</label>
+        <input
+          id="login-username"
+          type="text"
+          class="studio-input"
+          autocomplete="username"
+          placeholder="admin"
+          [formField]="loginForm.username"
+          [attr.aria-invalid]="loginForm.username().touched() && loginForm.username().invalid()"
+        />
+        @if (loginForm.username().touched() && loginForm.username().invalid()) {
+          <p class="field-error" role="alert">
+            {{ loginForm.username().errors()[0]?.message ?? 'Username is required.' }}
+          </p>
+        }
+      </div>
+
+      <div class="field-group">
+        <label for="login-password" class="studio-label">Password</label>
+        <input
+          id="login-password"
+          type="password"
+          class="studio-input"
+          autocomplete="current-password"
+          placeholder="••••••••"
+          [formField]="loginForm.password"
+          [attr.aria-invalid]="loginForm.password().touched() && loginForm.password().invalid()"
+        />
+        @if (loginForm.password().touched() && loginForm.password().invalid()) {
+          <p class="field-error" role="alert">
+            {{ loginForm.password().errors()[0]?.message ?? 'Password is required.' }}
+          </p>
+        }
+      </div>
+
+      @if (errorMessage(); as error) {
+        <div class="login-alert" role="alert" aria-live="polite">
+          {{ error }}
+        </div>
+      }
+
+      <button
+        type="submit"
+        class="studio-btn studio-btn--primary login-submit"
+        [disabled]="submitting()"
+      >
+        {{ submitting() ? 'Signing in…' : 'Sign In to Pit Control' }}
+      </button>
+    </form>
+
+    <footer class="login-footer">
+      <span class="studio-mono">JWT in memory · HttpOnly refresh cookie</span>
+    </footer>
+  </section>
+</main>

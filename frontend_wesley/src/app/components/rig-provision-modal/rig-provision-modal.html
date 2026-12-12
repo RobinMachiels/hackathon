@@ -1,0 +1,119 @@
+@if (open()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <section
+      class="modal-card studio-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rig-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-header">
+        <div>
+          <span class="studio-label">Admin Rig Security</span>
+          <h2 id="rig-modal-title" class="modal-title">
+            @if (revealedToken(); as reveal) {
+              {{ reveal.action === 'created' ? 'Rig Provisioned' : 'Rig Token Rotated' }}
+            } @else {
+              Provision New Sim Rig
+            }
+          </h2>
+        </div>
+        <button
+          type="button"
+          class="studio-btn close-btn"
+          (click)="closeModal()"
+          aria-label="Close modal"
+        >
+          ✕
+        </button>
+      </header>
+
+      @if (revealedToken(); as reveal) {
+        <div class="token-reveal-box">
+          <p class="token-warning" role="status">
+            Copy this <code class="studio-mono">rig_token</code> now. For security, the Master Box only hashes and stores the SHA-256 digest — it will never be shown again.
+          </p>
+
+          <div class="reveal-meta">
+            <span class="studio-label">Rig</span>
+            <span class="studio-mono">{{ reveal.rigName }} ({{ reveal.rigId }})</span>
+          </div>
+
+          <div class="token-box studio-surface">
+            <code class="token-value studio-mono" data-testid="revealed-rig-token">{{ reveal.token }}</code>
+            <button
+              type="button"
+              class="studio-btn studio-btn--primary"
+              (click)="copyToken()"
+            >
+              {{ copied() ? 'Copied!' : 'Copy Token' }}
+            </button>
+          </div>
+
+          <div class="env-snippet studio-surface">
+            <span class="studio-label">Rig .env snippet</span>
+            <pre class="studio-mono">RIG_TOKEN={{ reveal.token }}
+MASTER_URL=https://&lt;master-host&gt;/api/v1</pre>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="studio-btn studio-btn--primary" (click)="closeModal()">
+              Done
+            </button>
+          </div>
+        </div>
+      } @else {
+        <form class="provision-form" (submit)="onSubmit($event)" novalidate>
+          <div class="field-group">
+            <label for="rig-id-input" class="studio-label">Rig ID</label>
+            <input
+              id="rig-id-input"
+              type="text"
+              class="studio-input studio-mono"
+              placeholder="rig-02"
+              [formField]="rigForm.id"
+              [attr.aria-invalid]="rigForm.id().touched() && rigForm.id().invalid()"
+            />
+            @if (rigForm.id().touched() && rigForm.id().invalid()) {
+              <p class="field-error" role="alert">
+                {{ rigForm.id().errors()[0]?.message ?? 'Invalid Rig ID.' }}
+              </p>
+            }
+          </div>
+
+          <div class="field-group">
+            <label for="rig-name-input" class="studio-label">Display Name</label>
+            <input
+              id="rig-name-input"
+              type="text"
+              class="studio-input"
+              placeholder="Sim Rig #2 (Center)"
+              [formField]="rigForm.name"
+              [attr.aria-invalid]="rigForm.name().touched() && rigForm.name().invalid()"
+            />
+            @if (rigForm.name().touched() && rigForm.name().invalid()) {
+              <p class="field-error" role="alert">
+                {{ rigForm.name().errors()[0]?.message ?? 'Display name is required.' }}
+              </p>
+            }
+          </div>
+
+          @if (errorMessage(); as error) {
+            <div class="modal-error" role="alert">{{ error }}</div>
+          }
+
+          <div class="modal-actions">
+            <button type="button" class="studio-btn" (click)="closeModal()">Cancel</button>
+            <button
+              type="submit"
+              class="studio-btn studio-btn--primary"
+              [disabled]="submitting()"
+            >
+              {{ submitting() ? 'Creating…' : 'Create Rig & Generate Token' }}
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+  </div>
+}

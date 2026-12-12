@@ -7,3 +7,5 @@ __pycache__/
 .DS_Store
 *.egg-info/
 /api/.env
+master_data/
+.pytest_cache/
