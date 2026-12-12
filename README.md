@@ -32,9 +32,9 @@ Each teammate owns **strictly separate folders** and works on their own branch. 
 
 | Teammate | Branch | Owned Folder(s) | Core Deliverable |
 |---|---|---|---|
-| **Person 1 — Skin Compiler** | `feat/skin-engine` | `src/engine/`, `templates/` | Takes a `LiverySpec` + logo PNG → outputs byte-accurate Assetto Corsa `.dds` files (`SkinBase_DEFAULT.dds` DXT5 with preserved alpha, `Plate_D.dds` & `Plate_NM.dds` DXT1, `ac_crew.dds` DXT3, `MAT_plancia.dds` DXT5) + `livery.png`, `preview.jpg`, `ui_skin.json`, `skin.ini`. |
-| **Person 2 — Brand & Pollinations.ai** | `feat/brand-resolver` | `src/brand/` | **Mode A:** fetches real transparent company logos (Logo.dev / Wikimedia / HD favicon) + official hex palette. **Mode B:** generates custom logos/patterns via **Pollinations.ai** (`image.pollinations.ai/prompt/...`) with automatic corner-floodfill background removal and monogram fallback. |
-| **Person 3 — MCP Server & Sim PC** | `feat/mcp-server` | `src/mcp_server/`, `scripts/` | Builds the Python **FastMCP (STDIO)** server exposing `list_cars`, `lookup_brand`, `generate_custom_art`, `generate_car_skin`, `list_installed_skins`. Connects it to Claude/Antigravity on the **Windows gaming PC**, verifies live loading in Assetto Corsa, and captures the demo video. |
+| **Robin — Skin Compiler** | `feat/skin-engine` | `src/engine/`, `templates/` | Takes a `LiverySpec` + logo PNG → outputs byte-accurate Assetto Corsa `.dds` files (`SkinBase_DEFAULT.dds` DXT5 with preserved alpha, `Plate_D.dds` & `Plate_NM.dds` DXT1, `ac_crew.dds` DXT3, `MAT_plancia.dds` DXT5) + `livery.png`, `preview.jpg`, `ui_skin.json`, `skin.ini`. |
+| **Wesley — Brand & Pollinations.ai** | `feat/brand-resolver` | `src/brand/` | **Mode A:** fetches real transparent company logos (Logo.dev / Wikimedia / HD favicon) + official hex palette. **Mode B:** generates custom logos/patterns via **Pollinations.ai** (`image.pollinations.ai/prompt/...`) with automatic corner-floodfill background removal and monogram fallback. |
+| **Lily — MCP Server & Sim PC** | `feat/mcp-server` | `src/mcp_server/`, `scripts/` | Builds the Python **FastMCP (STDIO)** server exposing `list_cars`, `lookup_brand`, `generate_custom_art`, `generate_car_skin`, `list_installed_skins`. Connects it to Claude/Antigravity on the **Windows gaming PC**, verifies live loading in Assetto Corsa, and captures the demo video. |
 
 ---
 
@@ -46,17 +46,17 @@ hackathon/
 ├── requirements.txt                  # mcp, pillow, numpy, requests, pydantic, python-dotenv
 ├── .env.example                      # AC_CARS_DIR=C:\Program Files (x86)\...\content\cars
 ├── templates/
-│   └── abarth500.json                # [Person 1] Verified UV zones, texture names, DDS formats
+│   └── abarth500.json                # [Robin] Verified UV zones, texture names, DDS formats
 ├── src/
 │   ├── schema.py                     # [SHARED - LOCKED] LiverySpec Pydantic contract
-│   ├── engine/                       # [Person 1] DDS & UV texture compiler
+│   ├── engine/                       # [Robin] DDS & UV texture compiler
 │   │   ├── compiler.py
 │   │   ├── dds_utils.py
 │   │   └── plate_gen.py
-│   ├── brand/                        # [Person 2] Mode A brand lookup + Mode B Pollinations.ai
+│   ├── brand/                        # [Wesley] Mode A brand lookup + Mode B Pollinations.ai
 │   │   ├── resolver.py
 │   │   └── pollinations.py
-│   └── mcp_server/                   # [Person 3] FastMCP STDIO server
+│   └── mcp_server/                   # [Lily] FastMCP STDIO server
 │       └── server.py
 └── abarth500/                        # Full reference car assets (already in repo)
 ```
