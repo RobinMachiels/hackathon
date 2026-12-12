@@ -1,4 +1,4 @@
-from typing import Literal, Optional
+from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -19,7 +19,7 @@ class LiverySpec(BaseModel):
     driver_name: str = "Custom Driver"
     team_name: str = "Custom Racing"
     car_number: str = "01"
-    base_skin: Literal["black_red", "0_white_scorpion"] = "black_red"
+    base_skin: str = "black_red"
 
     @field_validator("skin_folder_name")
     @classmethod

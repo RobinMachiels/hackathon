@@ -1,0 +1,88 @@
+{
+  "car_id": "cky_bmw_m3_gt3_evo",
+  "name": "BMW M3 Touring GT3 EVO 2025",
+  "display_name": "BMW M3 Touring GT3 EVO 2025",
+  "paint_mode": "ao_mask",
+  "body_texture": "AO_BodyCarbon.dds",
+  "has_plates": false,
+  "base_skins": [
+    "default"
+  ],
+  "default_base_skin": "default",
+  "textures": {
+    "AO_BodyCarbon.dds": {
+      "width": 2048,
+      "height": 2048,
+      "format": "DXT5",
+      "mipmaps": 6,
+      "preserve_alpha": true
+    },
+    "AO_SpoilerPaint.dds": {
+      "width": 2048,
+      "height": 2048,
+      "format": "DXT5",
+      "mipmaps": 6
+    }
+  },
+  "extra_accent_textures": [
+    {
+      "filename": "AO_SpoilerPaint.dds",
+      "base_asset": "spoiler_base.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "DXT5",
+      "mipmaps": 6
+    }
+  ],
+  "livery_stripes": [
+    [0.268, 0.580, 0.280, 0.745],
+    [0.286, 0.580, 0.298, 0.745],
+    [0.502, 0.585, 0.520, 0.818],
+    [0.040, 0.585, 0.058, 0.818]
+  ],
+  "uv_zones": {
+    "hood": {
+      "kind": "hood_panel",
+      "rotation": 0,
+      "logo_box": [0.228, 0.688, 0.342, 0.748],
+      "badge_bg": true
+    },
+    "left_door": {
+      "kind": "door_lockup",
+      "rotation": 90,
+      "lockup_box": [0.456, 0.610, 0.502, 0.798]
+    },
+    "right_door": {
+      "kind": "door_lockup",
+      "rotation": -90,
+      "lockup_box": [0.058, 0.610, 0.104, 0.798]
+    },
+    "rear": {
+      "kind": "logo_only",
+      "rotation": 180,
+      "logo_box": [0.625, 0.900, 0.715, 0.952]
+    },
+    "left_number": {
+      "kind": "number_plate",
+      "rotation": 90,
+      "box": [0.460, 0.530, 0.500, 0.595]
+    },
+    "right_number": {
+      "kind": "number_plate",
+      "rotation": -90,
+      "box": [0.060, 0.530, 0.100, 0.595]
+    }
+  },
+  "skin_ini_defaults": {
+    "driver_no_HANS": {
+      "SUIT": "\\sparco\\black",
+      "GLOVES": "\\sparco_racecars_tide_rg9\\red",
+      "HELMET": "\\helmet_base_red\\6"
+    },
+    "CREW": {
+      "SUIT": "\\type1\\red_black",
+      "HELMET": "\\red",
+      "BRAND": "\\bmw"
+    }
+  }
+}

@@ -2,6 +2,9 @@
   "car_id": "abarth500",
   "name": "Abarth 500 EsseEsse",
   "display_name": "Abarth 500 EsseEsse",
+  "paint_mode": "pearl_diff",
+  "body_texture": "SkinBase_DEFAULT.dds",
+  "has_plates": true,
   "reference_skins_dir": "abarth500/abarth500/skins",
   "base_skins": [
     "black_red",
@@ -77,19 +80,29 @@
     "hood": {
       "kind": "hood",
       "rotation": 0,
-      "logo_box": [0.2109, 0.6689, 0.2891, 0.7471],
-      "wordmark_box": [0.1816, 0.7539, 0.3184, 0.7910],
-      "accent_line": [0.1816, 0.7969, 0.3184, 0.8008]
+      "logo_box": [0.195, 0.655, 0.305, 0.748],
+      "wordmark_box": [0.165, 0.752, 0.335, 0.795],
+      "accent_line": [0.165, 0.799, 0.335, 0.805]
     },
     "left_door": {
       "kind": "door_lockup",
       "rotation": 90,
-      "lockup_box": [0.5273, 0.3174, 0.5684, 0.4717]
+      "lockup_box": [0.518, 0.295, 0.574, 0.485]
     },
     "right_door": {
       "kind": "door_lockup",
       "rotation": -90,
-      "lockup_box": [0.7822, 0.3145, 0.8232, 0.4688]
+      "lockup_box": [0.776, 0.295, 0.832, 0.485]
+    },
+    "left_number": {
+      "kind": "number_plate",
+      "rotation": 90,
+      "box": [0.525, 0.215, 0.568, 0.280]
+    },
+    "right_number": {
+      "kind": "number_plate",
+      "rotation": -90,
+      "box": [0.782, 0.215, 0.825, 0.280]
     },
     "roof": {
       "kind": "logo_only",

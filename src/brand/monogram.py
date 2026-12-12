@@ -27,6 +27,11 @@ _FILLER_WORDS = frozenset(
         "racing",
         "team",
         "motorsport",
+        "livery",
+        "skin",
+        "car",
+        "design",
+        "lettering",
     }
 )
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import sys
 from pathlib import Path
-from typing import Any, Literal, Optional
+from typing import Any, Optional
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
@@ -37,13 +37,21 @@ def list_cars() -> dict[str, Any]:
 
 @mcp.tool()
 def lookup_brand(company_name: str) -> dict[str, Any]:
-    """Fetch brand colors/logo and return ready-to-use LiverySpec defaults (Mode A)."""
+    """Mode A: ALWAYS call this first for real brands (IKEA, Spotify, Red Bull, etc.).
+
+    Fetches the real transparent brand logo PNG and official hex palette, returning
+    ready-to-use LiverySpec defaults including ``logo_path``. Pass that ``logo_path``
+    directly into ``generate_car_skin(...)``.
+    """
     return adapters.lookup_brand(company_name)
 
 
 @mcp.tool()
 def generate_custom_art(prompt: str, kind: str = "logo") -> dict[str, Any]:
-    """Generate a custom PNG logo or pattern via Pollinations.ai or mock fallback (Mode B)."""
+    """Mode B ONLY: generate custom/fictional PNG artwork via Pollinations.ai.
+
+    Do NOT use this for real companies or brands (use ``lookup_brand`` instead).
+    """
     return adapters.generate_custom_art(prompt=prompt, kind=kind)
 
 
@@ -64,9 +72,15 @@ def generate_car_skin(
     driver_name: str = "Custom Driver",
     team_name: str = "Custom Racing",
     car_number: str = "01",
-    base_skin: Literal["black_red", "0_white_scorpion"] = "black_red",
+    base_skin: str = "black_red",
 ) -> dict[str, Any]:
-    """Compile and install an Assetto Corsa skin directly into AC_CARS_DIR."""
+    """Compile and install an Assetto Corsa skin directly into AC_CARS_DIR.
+
+    Supports pre-mapped cars (``abarth500``, ``bmw_1m``, ``ferrari_laferrari``,
+    ``cky_bmw_m3_gt3_evo``) as well as other installed AC cars in ``AC_CARS_DIR``
+    (auto-mapped on demand from their ``.kn5`` file). For real brands, pass the
+    ``logo_path`` returned by ``lookup_brand(company_name)``.
+    """
     adapters.validate_safe_segment(car_id, "car_id")
 
     if skin_folder_name is not None and skin_folder_name != "":

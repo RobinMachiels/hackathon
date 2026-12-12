@@ -162,26 +162,59 @@ def _normalize_result(result: Any) -> dict[str, Any]:
 
 
 def list_cars() -> dict[str, Any]:
-    """List supported cars from templates/*.json, or fall back to mock abarth500."""
+    """List supported pre-mapped cars from templates/*.json plus auto-mappable AC_CARS_DIR cars."""
     ac_cars_dir, configured = get_ac_cars_dir()
     templates_dir = REPO_ROOT / "templates"
     template_files = sorted(templates_dir.glob("*.json")) if templates_dir.is_dir() else []
 
     if template_files:
         cars: list[dict[str, Any]] = []
+        mapped_ids: set[str] = set()
         for template_path in template_files:
             with template_path.open("r", encoding="utf-8") as fh:
                 data = json.load(fh)
             car_id = data.get("car_id") or template_path.stem
+            mapped_ids.add(car_id)
             cars.append(
                 {
                     "car_id": car_id,
                     "name": data.get("display_name") or data.get("name") or car_id,
+                    "mapped": True,
+                    "auto_mappable": True,
+                    "body_texture": data.get("body_texture", "SkinBase_DEFAULT.dds"),
+                    "has_plates": data.get("has_plates", True),
                     "template_path": str(template_path),
                     "base_skins": data.get("base_skins", ["black_red", "0_white_scorpion"]),
                     "metadata": data,
                 }
             )
+
+        if configured and ac_cars_dir.is_dir():
+            for entry in sorted(ac_cars_dir.iterdir(), key=lambda p: p.name.lower()):
+                if not entry.is_dir() or entry.name.startswith(".") or entry.name in mapped_ids:
+                    continue
+                has_kn5 = any(entry.glob("*.kn5"))
+                if not has_kn5:
+                    continue
+                display_name = entry.name
+                ui_car = entry / "ui" / "ui_car.json"
+                if ui_car.is_file():
+                    try:
+                        display_name = json.loads(
+                            ui_car.read_text(encoding="utf-8-sig", errors="replace")
+                        ).get("name") or display_name
+                    except Exception:
+                        pass
+                cars.append(
+                    {
+                        "car_id": entry.name,
+                        "name": display_name,
+                        "mapped": False,
+                        "auto_mappable": True,
+                        "base_skins": ["default"],
+                    }
+                )
+
         return {
             "status": "ok",
             "mock": False,
@@ -409,6 +442,17 @@ def _extract_skin_ini_sections(ref_ini_path: Path) -> str:
     return "\n\n".join(kept_blocks) + "\n"
 
 
+def _should_auto_resolve_logo(spec: LiverySpec) -> bool:
+    """Return True when logo_path is missing or came from an unintended monogram/pattern fallback."""
+    if not spec.logo_path:
+        return True
+    p = Path(spec.logo_path)
+    if not p.is_file():
+        return True
+    name_low = p.name.lower()
+    return name_low.endswith("_monogram_fallback.png") or name_low.endswith("_pattern_fallback.png")
+
+
 def compile_skin(spec: LiverySpec) -> dict[str, Any]:
     """Compile and install an Assetto Corsa skin via src.engine.compiler or reference copy mock."""
     validate_safe_segment(spec.car_id, "car_id")
@@ -417,6 +461,22 @@ def compile_skin(spec: LiverySpec) -> dict[str, Any]:
         raise ValueError(
             f"plate_text must be at most 8 characters (got {len(spec.plate_text)}: {spec.plate_text!r})."
         )
+
+    # Auto-resolve real brand logo if caller omitted logo_path or passed a fallback monogram
+    if _should_auto_resolve_logo(spec) and spec.brand_name and spec.brand_name.strip():
+        resolver_fn = _try_import_callable("src.brand.resolver", ("lookup_brand",))
+        if resolver_fn is not None:
+            try:
+                resolved = _normalize_result(resolver_fn(spec.brand_name.strip(), car_id=spec.car_id))
+                cand_logo = resolved.get("logo_path")
+                if (
+                    cand_logo
+                    and Path(cand_logo).is_file()
+                    and resolved.get("source") not in ("none", "monogram_fallback", None)
+                ):
+                    spec = spec.model_copy(update={"logo_path": cand_logo})
+            except Exception as exc:
+                logger.debug("Auto brand logo lookup skipped for %r: %s", spec.brand_name, exc)
 
     ac_cars_dir, configured = get_ac_cars_dir()
 
@@ -533,7 +593,7 @@ def list_installed_skins(car_id: str = "abarth500") -> dict[str, Any]:
             "skin_folder_name": entry.name,
             "path": str(entry),
             "ui_skin": ui_skin_data,
-            "has_skin_dds": (entry / "SkinBase_DEFAULT.dds").is_file(),
+            "has_skin_dds": any(entry.glob("*.[dD][dD][sS]")),
             "has_skin_ini": (entry / "skin.ini").is_file(),
         }
         if ui_skin_error is not None:

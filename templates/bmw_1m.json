@@ -1,0 +1,110 @@
+{
+  "car_id": "bmw_1m",
+  "name": "BMW 1M",
+  "display_name": "BMW 1M",
+  "paint_mode": "ao_mask",
+  "body_texture": "SkinBase.dds",
+  "has_plates": true,
+  "base_skins": [
+    "default"
+  ],
+  "default_base_skin": "default",
+  "textures": {
+    "SkinBase.dds": {
+      "width": 2048,
+      "height": 2048,
+      "format": "DXT5",
+      "mipmaps": 6,
+      "preserve_alpha": true
+    },
+    "Plate_D.dds": {
+      "width": 1024,
+      "height": 256,
+      "format": "DXT1",
+      "mipmaps": 9,
+      "expected_size": 174904
+    },
+    "Plate_NM.dds": {
+      "width": 1024,
+      "height": 256,
+      "format": "DXT1",
+      "mipmaps": 9,
+      "expected_size": 174904
+    }
+  },
+  "mirror_boxes": {
+    "left_mirror": [0.735, 0.905, 0.830, 0.995],
+    "right_mirror": [0.045, 0.905, 0.140, 0.995]
+  },
+  "livery_stripes": [
+    [0.770, 0.145, 0.995, 0.160],
+    [0.770, 0.170, 0.995, 0.185],
+    [0.413, 0.305, 0.428, 0.628],
+    [0.438, 0.305, 0.453, 0.628],
+    [0.818, 0.355, 0.858, 0.810],
+    [0.806, 0.355, 0.812, 0.810],
+    [0.018, 0.355, 0.058, 0.810],
+    [0.064, 0.355, 0.070, 0.810]
+  ],
+  "stripe_wordmark_boxes": {
+    "left": {
+      "box": [0.822, 0.500, 0.854, 0.720],
+      "rotation": 90
+    },
+    "right": {
+      "box": [0.022, 0.500, 0.054, 0.720],
+      "rotation": -90
+    }
+  },
+  "uv_zones": {
+    "hood": {
+      "kind": "hood_panel",
+      "rotation": 90,
+      "logo_box": [0.810, 0.070, 0.950, 0.260],
+      "badge_bg": true
+    },
+    "roof": {
+      "kind": "logo_only",
+      "rotation": 0,
+      "logo_box": [0.355, 0.390, 0.510, 0.545],
+      "badge_bg": true
+    },
+    "left_door": {
+      "kind": "door_lockup",
+      "rotation": 90,
+      "lockup_box": [0.730, 0.485, 0.800, 0.750]
+    },
+    "right_door": {
+      "kind": "door_lockup",
+      "rotation": -90,
+      "lockup_box": [0.076, 0.485, 0.146, 0.750]
+    },
+    "rear": {
+      "kind": "logo_only",
+      "rotation": 0,
+      "logo_box": [0.390, 0.642, 0.475, 0.688]
+    },
+    "left_number": {
+      "kind": "number_plate",
+      "rotation": 90,
+      "box": [0.735, 0.385, 0.790, 0.460]
+    },
+    "right_number": {
+      "kind": "number_plate",
+      "rotation": -90,
+      "box": [0.086, 0.385, 0.141, 0.460]
+    }
+  },
+  "skin_ini_defaults": {
+    "driver_no_HANS": {
+      "SUIT": "\\sparco\\black",
+      "GLOVES": "\\sparco_racecars_tide_rg9\\red",
+      "HELMET": "\\helmet_base_red\\6"
+    },
+    "CREW": {
+      "SUIT": "\\type1\\red_black",
+      "HELMET": "\\red",
+      "BRAND": "\\bmw"
+    }
+  }
+}

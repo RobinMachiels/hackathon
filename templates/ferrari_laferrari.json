@@ -1,0 +1,85 @@
+{
+  "car_id": "ferrari_laferrari",
+  "name": "Ferrari LaFerrari",
+  "display_name": "Ferrari LaFerrari",
+  "paint_mode": "ao_mask",
+  "body_texture": "LaFerrari_Skin_00.dds",
+  "has_plates": true,
+  "base_skins": [
+    "default"
+  ],
+  "default_base_skin": "default",
+  "textures": {
+    "LaFerrari_Skin_00.dds": {
+      "width": 2048,
+      "height": 2048,
+      "format": "DXT5",
+      "mipmaps": 6,
+      "preserve_alpha": true
+    },
+    "Plate_D.dds": {
+      "width": 1024,
+      "height": 256,
+      "format": "DXT1",
+      "mipmaps": 9,
+      "expected_size": 174904
+    },
+    "Plate_NM.dds": {
+      "width": 1024,
+      "height": 256,
+      "format": "DXT1",
+      "mipmaps": 9,
+      "expected_size": 174904
+    }
+  },
+  "livery_stripes": [
+    [0.006, 0.255, 0.036, 0.505],
+    [0.386, 0.255, 0.416, 0.505],
+    [0.730, 0.005, 0.995, 0.105]
+  ],
+  "stripe_wordmark_boxes": {
+    "rear_wing": {
+      "box": [0.765, 0.018, 0.955, 0.076],
+      "rotation": 180
+    }
+  },
+  "uv_zones": {
+    "hood": {
+      "kind": "hood_panel",
+      "rotation": 0,
+      "logo_box": [0.225, 0.068, 0.375, 0.155]
+    },
+    "left_door": {
+      "kind": "door_lockup",
+      "rotation": -90,
+      "lockup_box": [0.052, 0.315, 0.128, 0.490]
+    },
+    "right_door": {
+      "kind": "door_lockup",
+      "rotation": 90,
+      "lockup_box": [0.294, 0.315, 0.370, 0.490]
+    },
+    "left_number": {
+      "kind": "number_plate",
+      "rotation": -90,
+      "box": [0.055, 0.258, 0.120, 0.308]
+    },
+    "right_number": {
+      "kind": "number_plate",
+      "rotation": 90,
+      "box": [0.302, 0.258, 0.367, 0.308]
+    }
+  },
+  "skin_ini_defaults": {
+    "driver_no_HANS": {
+      "SUIT": "\\sparco\\black",
+      "GLOVES": "\\sparco_racecars_tide_rg9\\red",
+      "HELMET": "\\helmet_base_red\\6"
+    },
+    "CREW": {
+      "SUIT": "\\type1\\red_black",
+      "HELMET": "\\red",
+      "BRAND": "\\ferrari"
+    }
+  }
+}

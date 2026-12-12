@@ -13,7 +13,14 @@ import sys
 from pathlib import Path
 from typing import Any
 
-REQUIRED_FILES: tuple[str, ...] = (
+REQUIRED_META_FILES: tuple[str, ...] = (
+    "livery.png",
+    "preview.jpg",
+    "ui_skin.json",
+    "skin.ini",
+)
+
+ABARTH_REQUIRED_FILES: tuple[str, ...] = (
     "SkinBase_DEFAULT.dds",
     "Plate_D.dds",
     "Plate_NM.dds",
@@ -25,12 +32,19 @@ REQUIRED_FILES: tuple[str, ...] = (
     "skin.ini",
 )
 
-REQUIRED_DDS_FILES: tuple[str, ...] = (
+ABARTH_REQUIRED_DDS: tuple[str, ...] = (
     "SkinBase_DEFAULT.dds",
     "Plate_D.dds",
     "Plate_NM.dds",
     "ac_crew.dds",
     "MAT_plancia.dds",
+)
+
+KNOWN_BODY_DDS: tuple[str, ...] = (
+    "SkinBase_DEFAULT.dds",
+    "SkinBase.dds",
+    "LaFerrari_Skin_00.dds",
+    "AO_BodyCarbon.dds",
 )
 
 EXPECTED_UI_SKIN_KEYS: tuple[str, ...] = (
@@ -106,8 +120,11 @@ def verify_skin(skin_dir: str | Path) -> dict[str, Any]:
 
     _record(checks, errors, "skin_dir_exists", True, str(path))
 
+    is_abarth_layout = (path / "SkinBase_DEFAULT.dds").is_file()
+    required_files = ABARTH_REQUIRED_FILES if is_abarth_layout else REQUIRED_META_FILES
+
     # 1. Required files exist and are non-empty.
-    for filename in REQUIRED_FILES:
+    for filename in required_files:
         file_path = path / filename
         if not file_path.is_file():
             _record(checks, errors, f"file:{filename}", False, "Missing file")
@@ -119,31 +136,38 @@ def verify_skin(skin_dir: str | Path) -> dict[str, Any]:
         _record(checks, errors, f"file:{filename}", True, f"{size} bytes")
 
     # 2. Validate DDS headers for all .dds files in the skin directory (and required DDS files).
-    dds_paths = {p.name: p for p in sorted(path.glob("*.dds"))}
-    for req_dds in REQUIRED_DDS_FILES:
-        dds_paths.setdefault(req_dds, path / req_dds)
+    dds_paths = {p.name: p for p in sorted(path.glob("*.[dD][dD][sS]"))}
+    if is_abarth_layout:
+        for req_dds in ABARTH_REQUIRED_DDS:
+            dds_paths.setdefault(req_dds, path / req_dds)
 
-    skinbase_meta: dict[str, Any] = {}
+    body_dds_candidates: list[tuple[str, dict[str, Any]]] = []
     for dds_name in sorted(dds_paths):
         dds_path = dds_paths[dds_name]
         if not dds_path.is_file():
-            # Already recorded as missing if required; skip header check.
             continue
         ok, detail, meta = _validate_dds_header(dds_path)
         _record(checks, errors, f"dds_header:{dds_name}", ok, detail)
-        if dds_name == "SkinBase_DEFAULT.dds" and ok:
-            skinbase_meta = meta
+        if ok:
+            if dds_name in KNOWN_BODY_DDS or (
+                dds_path.stat().st_size >= 1_000_000 and meta.get("fourcc") == "DXT5"
+            ):
+                body_dds_candidates.append((dds_name, meta))
 
-    # 3. SkinBase_DEFAULT.dds specific checks: DXT5 FourCC (offset 84:88) and mipmap count > 1 (offset 28:32).
-    skinbase_path = path / "SkinBase_DEFAULT.dds"
-    if skinbase_path.is_file() and skinbase_meta:
+    # 3. Primary body DDS checks: DXT5 FourCC (offset 84:88) and mipmap count > 1 (offset 28:32).
+    if body_dds_candidates:
+        # Prefer known body texture name if present
+        chosen_name, skinbase_meta = next(
+            ((n, m) for n, m in body_dds_candidates if n in KNOWN_BODY_DDS),
+            body_dds_candidates[0],
+        )
         fourcc_ok = skinbase_meta.get("fourcc") == "DXT5"
         _record(
             checks,
             errors,
             "skinbase_dxt5",
             fourcc_ok,
-            f"FourCC={skinbase_meta.get('fourcc')!r} (expected 'DXT5')",
+            f"{chosen_name}: FourCC={skinbase_meta.get('fourcc')!r} (expected 'DXT5')",
         )
         mips = int(skinbase_meta.get("mipmap_count", 0))
         mips_ok = mips > 1
@@ -152,11 +176,11 @@ def verify_skin(skin_dir: str | Path) -> dict[str, Any]:
             errors,
             "skinbase_mipmaps",
             mips_ok,
-            f"dwMipMapCount={mips} (expected > 1)",
+            f"{chosen_name}: dwMipMapCount={mips} (expected > 1)",
         )
-    elif skinbase_path.is_file():
-        _record(checks, errors, "skinbase_dxt5", False, "Skipped due to invalid DDS header")
-        _record(checks, errors, "skinbase_mipmaps", False, "Skipped due to invalid DDS header")
+    else:
+        _record(checks, errors, "skinbase_dxt5", False, "No valid body DXT5 .dds file found")
+        _record(checks, errors, "skinbase_mipmaps", False, "No valid body .dds file found")
 
     # 4. ui_skin.json valid JSON with expected keys.
     ui_skin_path = path / "ui_skin.json"
